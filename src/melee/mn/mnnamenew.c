@@ -472,7 +472,7 @@ static GXColor mnNameNew_804D4F78 = { 0, 0, 0, 0xFF };
 extern const GXColor mnNameNew_804DBF44;
 extern const GXColor mnNameNew_804DBF48;
 
-s32 mnNameNew_KeySetup(NameNewEntry* arg0, u8 arg1)
+HSD_Text* mnNameNew_KeySetup(NameNewEntry* arg0, u8 arg1)
 {
     Vec3 sp50;
     GXColor sp4C;
@@ -491,11 +491,8 @@ s32 mnNameNew_KeySetup(NameNewEntry* arg0, u8 arg1)
     f32 pos_z;
     f32 base_x;
     f32 base_y;
-    f32 font_x;
-    f32 col_x;
-    s32 i;
-    s32 j;
-    GXColor* color_ptr;
+    int i;
+    int j;
 
     FORCE_PAD_STACK(16);
 
@@ -503,7 +500,7 @@ s32 mnNameNew_KeySetup(NameNewEntry* arg0, u8 arg1)
     sp4C = mnNameNew_804DBF44;
     sp48 = mnNameNew_804DBF48;
 
-    switch ((s32) arg1) {
+    switch (arg1) {
     case 0:
         arg0->mode = 0;
         str_table = layout->x34;
@@ -594,22 +591,29 @@ s32 mnNameNew_KeySetup(NameNewEntry* arg0, u8 arg1)
 
     j = 0;
     for (; j < 0x32; j++) {
-        font_x = text->font_size.x;
-        col_x = (f32) (9 - (j / 5)) * x_range;
-        HSD_SisLib_803A6B98(text, col_x / font_x,
-                            ((f32) (j % 5) * y_range) / text->font_size.y,
-                            str_table[j], font_x, col_x);
-        if (j == (s32) mn_804A04F0.hovered_selection) {
-            color_ptr = &sp48;
-        } else {
-            color_ptr = &sp4C;
+        {
+            f32 font_x = text->font_size.x;
+            f32 col_x = (f32) (9 - (j / 5)) * x_range;
+            HSD_SisLib_803A6B98(text, col_x / font_x,
+                                ((f32) (j % 5) * y_range) / text->font_size.y,
+                                str_table[j], font_x, col_x);
         }
-        sp44 = *color_ptr;
-        color_ptr = &sp44;
-        HSD_SisLib_803A74F0(text, j, color_ptr);
+        {
+            GXColor* color;
+            if (j == mn_804A04F0.hovered_selection) {
+                color = &sp48;
+            } else {
+                color = &sp4C;
+            }
+            sp44 = *color;
+            {
+                GXColor* color_dst = &sp44;
+                HSD_SisLib_803A74F0(text, j, color_dst);
+            }
+        }
     }
 
-    return (s32) text;
+    return text;
 }
 
 s32 mnNameNew_8023BAA8(NameNewEntry* arg0, s32 arg1, u8 arg2)
@@ -1545,7 +1549,7 @@ void fn_8023D0F8(void* arg0)
     HSD_Free(arg0);
 }
 
-s32 mnNameNew_8023D130(GlyphVariantEntry* arg0, u8 arg1, u8 arg2, s32 arg3)
+s32 mnNameNew_8023D130(GlyphVariantEntry* arg0, u16 arg1, u8 arg2, s32 arg3)
 {
     GXColor* glyph_color_ptr;
     char* str;
@@ -1592,7 +1596,7 @@ s32 mnNameNew_8023D130(GlyphVariantEntry* arg0, u8 arg1, u8 arg2, s32 arg3)
     table_lower =
         AddCharacterToName_getGlyphs(layout->lower_glyphs, (u8) arg3);
     (void) table_lower;
-    for (i = 0; i < (s32) arg1; i++) {
+    for (i = 0; i < (u8) arg1; i++) {
         if ((u8) (arg3 - 0x30) <= 1U) {
             if ((i % 2) != 0) {
                 str = table_upper[i / 2];
@@ -2048,8 +2052,7 @@ void mnNameNew_8023E32C(s32 arg0)
         HSD_JObj* child;
         mnNameNew_InitKeyJobjs(user_data, &child);
     }
-    user_data->key_text =
-        (HSD_Text*) mnNameNew_KeySetup(user_data, user_data->mode);
+    user_data->key_text = mnNameNew_KeySetup(user_data, user_data->mode);
     mnNameNew_8023B314(user_data, (s32) user_data->x1);
     mnNameNew_8023B0F8(gobj, user_data->x1);
 }
