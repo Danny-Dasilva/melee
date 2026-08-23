@@ -4222,7 +4222,7 @@ void _Toy_8030E110(HSD_GObj* arg0)
     void* spCC;
     void* spC8;
     Toy26B8* base;
-    void* ed4;
+    ToyCameraControl* ed4;
     HSD_CObj* cobj;
     Toy6E68* state;
     ToyAnimState* anim;
@@ -4446,23 +4446,12 @@ void _Toy_8030E110(HSD_GObj* arg0)
             }
 
             if (!state->x50 && !state->x54) {
-                button = HSD_PadCopyStatus[0].button;
-                if (button != 0) {
-                    gm_801677E8(0);
-                } else {
-                    button = HSD_PadCopyStatus[1].button;
-                    if (button != 0) {
-                        gm_801677E8(1);
-                    } else {
-                        button = HSD_PadCopyStatus[2].button;
-                        if (button != 0) {
-                            gm_801677E8(2);
-                        } else {
-                            button = HSD_PadCopyStatus[3].button;
-                            if (button != 0) {
-                                gm_801677E8(3);
-                            }
-                        }
+                s32 i;
+
+                for (i = 0; i < 4; i++) {
+                    if ((button = HSD_PadCopyStatus[(u8) i].button) != 0) {
+                        gm_801677E8(i);
+                        break;
                     }
                 }
                 if (button & HSD_PAD_A) {
@@ -4680,7 +4669,7 @@ void _Toy_8030E110(HSD_GObj* arg0)
                                     }
                                     entry = display->last_entry->next;
                                     trophy_id = Toy_sbss_804D6EDC
-                                        [display->selectedIdx - tc5];
+                                        [display->selectedIdx - tc5 + 1];
                                     result = Toy_8030813C(trophy_id);
                                     archive = entry->archive;
                                     if (archive != NULL) {
@@ -4695,7 +4684,8 @@ void _Toy_8030E110(HSD_GObj* arg0)
                                         entry->symbol_name, 0);
                                 } else {
                                     entry = display->last_entry->next;
-                                    trophy_id = Toy_sbss_804D6EDC[cur_trophy];
+                                    trophy_id =
+                                        Toy_sbss_804D6EDC[cur_trophy + 1];
                                     result = Toy_8030813C(trophy_id);
                                     archive = entry->archive;
                                     if (archive != NULL) {
@@ -4740,22 +4730,22 @@ void _Toy_8030E110(HSD_GObj* arg0)
             if (trigger & HSD_PAD_START) {
                 sfxMove();
                 state->x58 = 0;
-                M2C_FIELD(ed4, s32*, 0x10) = M2C_FIELD(ed4, s32*, 0x10) + 1;
-                if (M2C_FIELD(ed4, s32*, 0x10) == 6) {
-                    M2C_FIELD(ed4, s32*, 0x10) = 0;
+                ed4->x10 = ed4->x10 + 1;
+                if (ed4->x10 == 6) {
+                    ed4->x10 = 0;
                 }
-                Toy_80306D70(M2C_FIELD(ed4, s32*, 0x10));
-                _Toy_803075E8(M2C_FIELD(ed4, s32*, 0x10));
+                Toy_80306D70(ed4->x10);
+                _Toy_803075E8(ed4->x10);
             }
 
             trigger = Toy_80305B88();
             if (trigger & HSD_PAD_Z) {
-                void* ed4_2;
+                ToyCameraControl* ed4_2;
                 _Toy_80307828(0);
                 ed4_2 = Toy_sbss_804D6ED4;
-                M2C_FIELD(ed4_2, s32*, 0x10) = 0;
-                Toy_80306D70(M2C_FIELD(ed4_2, s32*, 0x10));
-                _Toy_803075E8(M2C_FIELD(ed4_2, s32*, 0x10));
+                ed4_2->x10 = 0;
+                Toy_80306D70(ed4_2->x10);
+                _Toy_803075E8(ed4_2->x10);
                 anim->x11 = 0;
                 anim->x10 = 0;
                 anim->x0E = 1;
