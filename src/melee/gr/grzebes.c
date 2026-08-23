@@ -542,12 +542,11 @@ void grZebes_801D881C(HSD_GObj* gobj)
 
         {
             int j;
-            grZe_BubbleEntry* entry = grZe_8049F170;
-            for (j = 0; j < 20; j++, entry++) {
-                if (entry->x00_active == 1) {
-                    f32 dx = entry->x08_x - left_x;
-                    f32 top = (f32) (1.8 * (f64) entry->x18_size +
-                                     (f64) entry->x0C_y);
+            for (j = 0; j < 20; j++) {
+                if (grZe_8049F170[j].x00_active == 1) {
+                    f32 dx = grZe_8049F170[j].x08_x - left_x;
+                    f32 top = (f32) (1.8 * (f64) grZe_8049F170[j].x18_size +
+                                     (f64) grZe_8049F170[j].x0C_y);
                     {
                         f32 left_frac = (f32) ((f64) dx - 0.9) / colWidth;
                         s32 col_left = (s32) (0.5 + (f64) left_frac);
@@ -601,15 +600,13 @@ void grZebes_801D881C(HSD_GObj* gobj)
 
         for (i = 0; i < 5; i++) {
             if (i != 0) {
-                f32 limit = col_heights[i + 1] - colWidth;
-                if (limit > col_heights[i]) {
-                    col_heights[i] = limit;
+                if (col_heights[i] < col_heights[i + 1] - colWidth) {
+                    col_heights[i] = col_heights[i + 1] - colWidth;
                 }
             }
             if (i != 5) {
-                f32 limit = col_heights[i] - colWidth;
-                if (col_heights[i + 1] < limit) {
-                    col_heights[i + 1] = limit;
+                if (col_heights[i + 1] < col_heights[i] - colWidth) {
+                    col_heights[i + 1] = col_heights[i] - colWidth;
                 }
             }
         }
