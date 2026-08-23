@@ -1685,14 +1685,12 @@ void fn_8019A158(void)
 
     if (mode == 1) {
         BracketEntry* bracket = &lbl_80473AB8[bracket_idx];
-        cursor = (u8*) bracket;
         for (i = 0; i < 4; i++) {
             if (i == slot) {
                 bracket->slots[slot].x4C = 0;
             } else {
-                cursor[0x4C] = 3;
+                bracket->slots[i].x4C = 3;
             }
-            cursor += 0x2C;
         }
     } else if (td1->x2D == 1) {
         BracketEntry* bracket = &lbl_80473AB8[bracket_idx];
@@ -1788,9 +1786,8 @@ void fn_8019A158(void)
             }
         }
 
-        cursor = (u8*) &lbl_80473AB8[bracket_idx] + sel * 0x2C;
         {
-            u8 model_idx = cursor[0x50];
+            u8 model_idx = lbl_80473AB8[bracket_idx].slots[sel].x50;
             fn_8018F00C((char*) lbl_804799D8.x4E, td1->x37[model_idx].x9);
         }
     }
