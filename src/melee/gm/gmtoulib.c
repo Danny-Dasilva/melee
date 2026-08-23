@@ -900,15 +900,9 @@ void fn_8018B090(HSD_GObj* arg0)
 static GXColor const lbl_804DA67C = { 0xFF, 0xFF, 0, 0xFF };
 
 /// Draws tournament bracket lines for different bracket types (0-3).
-void fn_8018C8D4(BracketEntry* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
+void fn_8018C8D4(BracketEntry* data, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                  s32 arg5)
 {
-    /// @todo Redundant cast and assignment improves match
-#ifdef MUST_MATCH
-    BracketEntry* data = (BracketEntry*) arg0;
-#else
-    BracketEntry* data = arg0;
-#endif
     f32 thickness;
     f32 neg_thickness;
     GXColor c0, c1, c2, c3, c4, c5, c6, c7, c8, c9;
