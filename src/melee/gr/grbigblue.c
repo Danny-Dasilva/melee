@@ -1539,7 +1539,7 @@ void grBigBlue_801E8D64(Ground_GObj* gobj)
     }
 
     y_pos = grBigBlue_801EC58C(&pos, NULL, 500.0f);
-    if (3.4028235e28f == y_pos) {
+    if (-3.40282347e+38F == y_pos) {
         y_pos = 0.0f;
     }
 
@@ -1915,7 +1915,7 @@ void grBigBlue_801EA05C(Ground_GObj* gobj)
 
     HSD_JObjGetTranslation2(jobj, &pos);
 
-    if (grBigBlue_801EC58C(&pos, &normal, 500.0f) == 3.4028235e28f) {
+    if (grBigBlue_801EC58C(&pos, &normal, 500.0f) == -3.40282347e+38F) {
         normal.z = 0.0f;
         normal.x = 0.0f;
         normal.y = 1.0f;
@@ -1970,7 +1970,7 @@ void grBigBlue_801EA05C(Ground_GObj* gobj)
             pos.y = right_y + gp->u.bigblue.platform.height_offset;
             half_bot.y = left_y + gp->u.bigblue.platform.height_offset;
 
-            if (3.4028235e28f != right_y || 3.4028235e28f != left_y) {
+            if (-3.40282347e+38F != right_y || -3.40282347e+38F != left_y) {
                 s32 collision;
                 f32 platform_h;
                 f32 bounds_y;
@@ -2029,7 +2029,7 @@ void grBigBlue_801EA05C(Ground_GObj* gobj)
                 }
 
                 if (collision == 0) {
-                    if (3.4028235e28f == pos.y) {
+                    if (-3.40282347e+38F == pos.y) {
                         OSReport("*** Not Set Position!(Tyukei)\n");
                         HSD_ASSERT(1994, 0);
                     }
@@ -2074,7 +2074,7 @@ void grBigBlue_801EA05C(Ground_GObj* gobj)
 
         if (ace_result == 0 || (ace_result == 1 && pos.y < y_check)) {
             if (bounds_y <= surface_y) {
-                if (3.4028235e28f == surface_y) {
+                if (-3.40282347e+38F == surface_y) {
                     gp->u.bigblue.platform.target_y = half_top.y;
                 } else {
                     gp->u.bigblue.platform.target_y =
@@ -2839,7 +2839,7 @@ void grBigBlue_801EBAF8(Ground_GObj* gobj)
                                       120.0F * Ground_801C0498());
     }
 
-    if (3.4028235e28f != target_y &&
+    if (-3.40282347e+38F != target_y &&
         (!((grBb_ByteBits*) (gp + 0xC4))->b1 || target_y > center.y))
     {
         f32 max_steer = yakumono_param->x70;
@@ -2874,7 +2874,7 @@ void grBigBlue_801EBAF8(Ground_GObj* gobj)
             ((grBb_ByteBits*) (gp + 0xC4))->b1 = 1;
         }
 
-        if (3.4028235e28f != target_y) {
+        if (-3.40282347e+38F != target_y) {
             *(f32*) (gp + 0xEC) =
                 -(3.0F * (yakumono_param->x78 * Ground_801C0498()) -
                   *(f32*) (gp + 0xEC));
@@ -4171,7 +4171,7 @@ s32 grBigBlue_801EE398(Ground_GObj* gobj, s32 arg1, s32 arg2)
         pos.y = 0.0f;
         pos.y = grBigBlue_801EC58C(&pos, NULL, 1000.0f);
 
-        if (3.4028235e28f != pos.y) {
+        if (-3.40282347e+38F != pos.y) {
             s32 count;
             s32 j;
 
@@ -4313,7 +4313,7 @@ s32 grBigBlue_801EE398(Ground_GObj* gobj, s32 arg1, s32 arg2)
         pos.y = 0.0f;
         pos.y = grBigBlue_801EC58C(&pos, NULL, 1000.0f);
 
-        if (3.4028235e28f != pos.y) {
+        if (-3.40282347e+38F != pos.y) {
             s32 count;
             s32 j;
 
