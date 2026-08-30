@@ -59,62 +59,42 @@ typedef struct un_804A1F48_t {
 } un_804A1F48_t;
 ASSERT_SIZE(struct un_804A1F48_t, 0xC);
 
-/// @note Colloquially known as "Minor Scene"
-struct GameScene {
-    /* 00 */ u8 idx;
-    /* 01 */ u8 preload;
-    /* 02 */ u16 flags;
+struct GameModeState {
+    /* +0 */ u8 id;      ///< locally defined by game mode
+    /* +1 */ u8 preload; ///< ::lbDvdPreloadKind
+    /* +2 */ u16 flags;
 
-    /* 04 */ void (*on_enter)(GameScene*);
-    /* 08 */ void (*on_exit)(GameScene*);
+    /* +4 */ void (*on_enter)(GameModeState*);
+    /* +8 */ void (*on_exit)(GameModeState*);
 
     struct GameSceneInfo {
-        /* 0C */ u8 scene_id;
-        /* 10 */ void* load_data;  ///< data passed to OnLoad callback
-        /* 14 */ void* leave_data; ///< data passed to OnLeave callback
+        /* +0 */ u8 scene_kind;    ///< ::GameSceneKind
+        /* +4 */ void* enter_data; ///< data passed to GameScene::on_enter
+        /* +8 */ void* exit_data;  ///< data passed to GameScene::on_exit
     } info;
 };
 
 /// @note Colloquially known as "Major Scene"
 struct GameMode {
-    u8 preload;
-    u8 idx; ///< GameModeKind
+    u8 preloaded; ///< ::bool
+    u8 kind;      ///< ::GameModeKind
 
     void (*on_load)(void);
     void (*on_unload)(void);
     void (*on_init)(void);
 
-    GameScene* scenes;
-}; // 803DACA4
+    GameModeState* states;
+};
 
-struct GameSceneHandler {
-    u8 class_id;
-
+/// @note Colloquially known as "Minor Scene"
+struct GameScene {
+    u8 kind; ///< ::GameSceneKind
     void (*on_frame)(void);
-    void (*on_load)(void*);
-    void (*on_leave)(void*);
-    void (*unk_func)(void);
-}; // 803DA920
-
-typedef struct {
-    u8 curr_mode;         ///< GameModeKind
-    u8 pending_mode;      ///< GameModeKind
-    u8 prev_mode;         ///< GameModeKind
-    u8 curr_scene_idx;    ///< scene graph scene index for associated GameMode
-    u8 prev_scene_idx;    ///< scene graph scene index for associated GameMode
-    u8 pending_scene_idx; ///< scene graph scene index for associated GameMode
-} GameRouting;
-
-typedef struct {
-    GameRouting routing;
-    GameRouting backup;
-    u8 pending;
-    u8 x0D;
-    u8 x0E;
-    u8 x0F;
-    u8 (*game_mode_override)(void);
-} GameState;
-ASSERT_SIZE(GameState, 0x14);
+    void (*on_enter)(void*);
+    void (*on_exit)(void*);
+    UNUSED UNK_T unused;
+};
+ASSERT_SIZE(struct GameScene, 0x14);
 
 struct gmm_x1CB0 {
     /* +0 */ u8 item_freq;
@@ -401,19 +381,19 @@ struct gmm_x0 {
         /* 0x0588 */ s8 unk_588[4];   /* inferred */
         /* 0x0590 */ char pad_58B[4]; /* inferred */
     } unk_530;
-    /* 0x0590 */ VsModeData unk_590; ///< VS melee
-    /* 0x06D0 */ VsModeData unk_6D0; ///< super sudden death
-    /* 0x0810 */ VsModeData unk_810; ///< invisible melee
-    /* 0x0950 */ VsModeData unk_950;
-    /* 0x0A90 */ VsModeData unk_A90;  ///< fixed camera mode
-    /* 0x0BD0 */ VsModeData unk_BD0;  ///< single button melee
-    /* 0x0D10 */ VsModeData unk_D10;  ///< training mode
-    /* 0x0E50 */ VsModeData unk_E50;  ///< tiny melee
-    /* 0x0F90 */ VsModeData unk_F90;  ///< giant melee
-    /* 0x10D0 */ VsModeData unk_10D0; ///< stamina melee
-    /* 0x1210 */ VsModeData unk_1210; ///< slowmo melee
-    /* 0x1350 */ VsModeData unk_1350; ///< lightning melee
-    /* 0x1490 */ VsModeData unk_1490; ///< multiman, 3/15 min, endless, cruel
+    /* 0x0590 */ VsModeData vs_melee; ///< VS melee
+    /* 0x06D0 */ VsModeData unk_6D0;  ///< super sudden death
+    /* 0x0810 */ VsModeData unk_810;  ///< invisible melee
+    /* 0x0950 */ VsModeData vs_camera;
+    /* 0x0A90 */ VsModeData unk_A90;    ///< fixed camera mode
+    /* 0x0BD0 */ VsModeData unk_BD0;    ///< single button melee
+    /* 0x0D10 */ VsModeData unk_D10;    ///< training mode
+    /* 0x0E50 */ VsModeData unk_E50;    ///< tiny melee
+    /* 0x0F90 */ VsModeData unk_F90;    ///< giant melee
+    /* 0x10D0 */ VsModeData vs_stamina; ///< stamina melee
+    /* 0x1210 */ VsModeData unk_1210;   ///< slowmo melee
+    /* 0x1350 */ VsModeData unk_1350;   ///< lightning melee
+    /* 0x1490 */ VsModeData unk_1490;   ///< multiman, 3/15 min, endless, cruel
     /* 0x15D0 */ char pad_15D0[0x1710 - 0x15D0];
     /* 0x17C0 */ VsModeData unk_1710; ///< opening movie?
     /* 0x1850 */ GameRules x1850;
@@ -683,17 +663,17 @@ struct MatchEnd {
     /* 0x00 */ u32 x0; ///< timer
     /* 0x04 */ u8 result;
     /* 0x05 */ u8 x5;
-    /* 0x06 */ u8 is_teams;
+    /* 0x06 */ u8 is_teams; ///< @todo enum between teams/not-teams
     /* 0x07 */ u8 x7;
     /* 0x08 */ u32 frame_count;
     /* 0x0C */ u8 xC;
     /* 0x0D */ u8 n_winners;
     /* 0x0E */ u8 n_team_winners;
     /* 0x0F */ u8 loser;
-    /* 0x10 */ u8 winners[6];
-    /* 0x16 */ u8 team_winners[5];
-    /* 0x1B */ struct MatchTeamData team_standings[5];     // 0xC * 5 = 0x3C
-    /* 0x58 */ struct MatchPlayerData player_standings[6]; // 0xA8 * 6 = 0x3F0
+    /* 0x10 */ u8 winners[GM_MAX_PLAYERS];
+    /* 0x16 */ u8 team_winners[GM_MAX_TEAMS];
+    /* 0x1B */ struct MatchTeamData team_standings[GM_MAX_TEAMS];
+    /* 0x58 */ struct MatchPlayerData player_standings[GM_MAX_PLAYERS];
     /* 0x448 */ u8 _x448[4]; // offset by 1 because of the previous struct
     /* 0x44c */ struct UnkResultPlayerData {
         u8 x0[0x100];
