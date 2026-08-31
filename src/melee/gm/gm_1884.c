@@ -841,14 +841,18 @@ void fn_801891F4(void)
 #pragma dont_inline off
 #endif
 
+extern const f32 lbl_804DA63C;
+
 void fn_80189B88(void)
 {
     HSD_GObj* gobj;
     HSD_JObj* jobj;
     struct TrainingMenuData* sub;
+    int anim_frame;
     int i;
 
     sub = &gm_80473814;
+    anim_frame = 0;
     sub->x00 = 0;
     sub->x01 = 0;
     HSD_GObj_SetupProc(GObj_Create(0xE, 2, 0), (HSD_GObjEvent) fn_801891F4,
@@ -860,10 +864,10 @@ void fn_80189B88(void)
     GObj_SetupGXLink(gobj, HSD_GObj_JObjCallback, 0xB, 0);
     HSD_GObj_SetupProc(gobj, (HSD_GObjEvent) fn_80188EE8, 0x11);
     gm_8016895C(jobj, *lbl_804D662C, 0);
-    HSD_JObjReqAnimAll(jobj, 0.0f);
+    HSD_JObjReqAnimAll(jobj, lbl_804DA63C);
     HSD_JObjAnimAll(jobj);
     for (i = 0; i < 0x27; i++) {
-        sub->anim_frames[i] = 0;
+        sub->anim_frames[i] = anim_frame;
         lb_80011E24(jobj, &sub->jobjs[i], i, -1);
     }
     sub->anim_frames[22] = 0x1E;
@@ -877,6 +881,8 @@ void fn_80189B88(void)
     sub->menu_values[6] = 0;
     sub->menu_values[0] = 2;
 }
+
+const f32 lbl_804DA63C = 0.0F;
 
 void gm_80189CDC(StartMeleeData* arg0)
 {
