@@ -200,6 +200,8 @@ void fn_80188550(int arg0)
 
 #undef PLAYER_AT
 
+extern const f32 lbl_804DA60C;
+
 void fn_80188644(void)
 {
     int i;
@@ -210,7 +212,7 @@ void fn_80188644(void)
 
     saved_count = lbl_80473700.count;
     lbl_80473700.count = 1;
-    Player_SetFacingDirection(0, 1.0f);
+    Player_SetFacingDirection(0, lbl_804DA60C);
     Player_SetHUDDamage(0, 0);
     Stage_80224E64(0, &sp10);
     Player_800328D4(0, &sp10);
@@ -232,16 +234,18 @@ void fn_80188644(void)
         i++;
     } while (i < 4);
 
-    lbl_80473700.css.menu_values[0] = 0;
-    lbl_80473700.css.menu_values[1] = 0;
-    lbl_80473700.css.menu_values[2] = 0;
-    lbl_80473700.css.menu_values[3] = 0;
+    gm_80473814.menu_values[0] = 0;
+    gm_80473814.menu_values[1] = 0;
+    gm_80473814.menu_values[2] = 0;
+    gm_80473814.menu_values[3] = 0;
     saved_count = 0;
-    lbl_80473700.css.menu_values[4] = saved_count;
-    lbl_80473700.css.menu_values[5] = saved_count;
-    lbl_80473700.css.menu_values[6] = saved_count;
-    lbl_80473700.css.menu_values[saved_count] = 2;
+    gm_80473814.menu_values[4] = saved_count;
+    gm_80473814.menu_values[5] = saved_count;
+    gm_80473814.menu_values[6] = saved_count;
+    gm_80473814.menu_values[saved_count] = 2;
 }
+
+const f32 lbl_804DA60C = 1.0F;
 
 void fn_80188738(HSD_JObj* arg0)
 {
@@ -379,7 +383,7 @@ void fn_80188D3C(HSD_JObj* arg0)
     int val;
     int hundreds;
 
-    val = gm_80473814.x144[0x19];
+    val = gm_80473814.menu_values[4];
 
     jobjs[2] = (arg0 == NULL) ? NULL : arg0->child;
     jobjs[1] = (jobjs[2] == NULL) ? NULL : jobjs[2]->next;
@@ -408,7 +412,7 @@ void fn_80188D3C(HSD_JObj* arg0)
 void fn_80188EE8(HSD_GObj* gobj)
 {
     TrainingModeState* state = &lbl_80473700;
-    CssSubStruct* sub = &state->css;
+    struct TrainingMenuData* sub = &gm_80473814;
     HSD_JObj* jobj;
     HSD_JObj* cursor_jobj;
     HSD_Text* text;
@@ -448,24 +452,24 @@ void fn_80188EE8(HSD_GObj* gobj)
     fn_80188B3C(sub->jobjs[19]);
 
     jobj = sub->jobjs[12];
-    HSD_JObjReqAnimAll(jobj, (f32) state->css.x03);
+    HSD_JObjReqAnimAll(jobj, (f32) gm_80473814.x03);
     HSD_JObjAnimAll(jobj);
 
-    menu_values = state->css.menu_values;
+    menu_values = gm_80473814.menu_values;
     jobj = sub->jobjs[13];
     HSD_JObjReqAnimAll(jobj, (f32) (u32) menu_values[0]);
     HSD_JObjAnimAll(jobj);
 
     jobj = sub->jobjs[23];
-    HSD_JObjReqAnimAll(jobj, (f32) state->css.x00);
+    HSD_JObjReqAnimAll(jobj, (f32) gm_80473814.x00);
     HSD_JObjAnimAll(jobj);
 
     jobj = sub->jobjs[34];
     HSD_JObjReqAnimAll(jobj, (f32) (u32) menu_values[0]);
     HSD_JObjAnimAll(jobj);
 
-    val = state->css.menu_values[1];
-    text = state->css.text;
+    val = gm_80473814.menu_values[1];
+    text = gm_80473814.text;
     if (lbLang_IsSettingUS() != 0 && val == 0x13) {
         HSD_SisLib_803A6368(text, 0x17);
     } else {
@@ -474,18 +478,18 @@ void fn_80188EE8(HSD_GObj* gobj)
     }
 
     jobj = sub->jobjs[32];
-    HSD_JObjReqAnimAll(jobj, (f32) (u32) (state->css.menu_values[2] + 1));
+    HSD_JObjReqAnimAll(jobj, (f32) (u32) (gm_80473814.menu_values[2] + 1));
     HSD_JObjAnimAll(jobj);
 
     jobj = sub->jobjs[31];
-    HSD_JObjReqAnimAll(jobj, (f32) (u32) state->css.menu_values[3]);
+    HSD_JObjReqAnimAll(jobj, (f32) (u32) gm_80473814.menu_values[3]);
     HSD_JObjAnimAll(jobj);
 
     fn_80188D3C(sub->jobjs[27]);
 
     HSD_JObjSetFlags(sub->jobjs[25], JOBJ_HIDDEN);
 
-    val = state->css.menu_values[6];
+    val = gm_80473814.menu_values[6];
     cursor_jobj = sub->jobjs[26];
     if (val == 2 && state->mode == 3) {
         val = 3;
@@ -502,18 +506,18 @@ static inline u32 gm_801891F4_GetTickRate(void)
     return OS_TIMER_CLOCK;
 }
 
-static inline s32* gm_801891F4_GetMenuValues(CssSubStruct* sub)
+static inline s32* gm_801891F4_GetMenuValues(struct TrainingMenuData* sub)
 {
     return sub->menu_values;
 }
 
 void fn_801891F4(void)
 {
-    CssSubStruct* sub;
+    struct TrainingMenuData* sub;
     u64 buttons;
 
     buttons = gm_801A36C0((u8) lbl_80473700.mode);
-    sub = &lbl_80473700.css;
+    sub = &gm_80473814;
 
     if (gm_801A45E8(2) != 0) {
         int count;
@@ -522,7 +526,7 @@ void fn_801891F4(void)
         if (sub->x01 == 0) {
             fn_801651FC(0, 0);
             count = lbl_80473700.count;
-            lbl_80473700.css.x03 = 0;
+            gm_80473814.x03 = 0;
             for (i = 0; i < 4; i++) {
                 if (i != 0 && count != 0) {
                     Player_SetPlayerAndEntityCpuType(i, 0);
@@ -777,7 +781,7 @@ void fn_801891F4(void)
             cpu_type = sub->menu_values[3];
             (void) cpu_type;
             count = lbl_80473700.count;
-            lbl_80473700.css.x03 = (u8) cpu_type;
+            gm_80473814.x03 = (u8) cpu_type;
             for (i = 0; i < 4; i++) {
                 if (i != 0 && count != 0) {
                     Player_SetPlayerAndEntityCpuType(i, cpu_type);
@@ -841,19 +845,17 @@ void fn_80189B88(void)
 {
     HSD_GObj* gobj;
     HSD_JObj* jobj;
-    TrainingModeState* state;
-    CssSubStruct* sub;
+    struct TrainingMenuData* sub;
     int i;
 
-    state = &lbl_80473700;
-    sub = &state->css;
+    sub = &gm_80473814;
     sub->x00 = 0;
     sub->x01 = 0;
     HSD_GObj_SetupProc(GObj_Create(0xE, 2, 0), (HSD_GObjEvent) fn_801891F4,
                        0x15);
     gobj = GObj_Create(0xE, 0xF, 0);
     jobj = HSD_JObjLoadJoint((*lbl_804D662C)->joint);
-    state->css.gobj = gobj;
+    gm_80473814.gobj = gobj;
     HSD_GObjObject_80390A70(gobj, HSD_GObj_JObjKind, jobj);
     GObj_SetupGXLink(gobj, HSD_GObj_JObjCallback, 0xB, 0);
     HSD_GObj_SetupProc(gobj, (HSD_GObjEvent) fn_80188EE8, 0x11);
@@ -888,7 +890,7 @@ void gm_80189CDC(StartMeleeData* arg0)
     arg0->rules.x5_0 = 1;
 
     for (i = 0; i < 4; i++) {
-        state->players[i] = state->css.saved_players[i] = arg0->players[i];
+        state->players[i] = gm_80473814.players[i] = arg0->players[i];
     }
 
     state->mode = (s32) (arg0->players[0].slot - 1);
@@ -905,16 +907,11 @@ static inline void resetText(HSD_Text* text)
     text->x34.y = 0.6f;
 }
 
-HSD_Text* fn_8018A000(void)
+static inline HSD_Text* fn_8018A000_Inline(TrainingModeState* state, u8* data)
 {
-    TrainingModeState* state;
-    u8* data;
     HSD_Text** text_ptr;
     HSD_Text* text;
 
-    PAD_STACK(0x10);
-    data = M2C_BITWISE(u8*, lbl_803D9828);
-    state = &lbl_80473700;
     memzero(state->result_cache, sizeof(state->result_cache));
     lbl_804D6628 =
         lbArchive_80016DBC("GmTrain", &lbl_804D662C, &data[0xA0], 0);
@@ -927,9 +924,9 @@ HSD_Text* fn_8018A000(void)
         HSD_SisLib_803A62A0(0, (char*) &data[0xDC], (char*) &data[0xC8]);
     }
 
-    *(text_ptr = &state->css.text) = HSD_SisLib_803A5ACC(
+    *(text_ptr = &gm_80473814.text) = HSD_SisLib_803A5ACC(
         0, 0,
-        (12.0f * (HSD_JObjGetTranslationX(state->css.jobjs[1]) + 9.798828f)) +
+        (12.0f * (HSD_JObjGetTranslationX(gm_80473814.jobjs[1]) + 9.798828f)) +
             50.0f,
         150.0f, 0.1f, 167.0f, 16.0f);
     text = *text_ptr;
@@ -940,6 +937,12 @@ HSD_Text* fn_8018A000(void)
     text = *text_ptr;
     (*text_ptr)->default_alignment = 2;
     return text;
+}
+
+HSD_Text* fn_8018A000(void)
+{
+    PAD_STACK(0x10);
+    return fn_8018A000_Inline(&lbl_80473700, M2C_BITWISE(u8*, lbl_803D9828));
 }
 
 u8 gm_8018A160(u8 difficulty, u8 stage_slot)
