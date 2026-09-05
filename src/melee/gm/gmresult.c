@@ -1,7 +1,8 @@
 #include "gmresult.h"
 
-#include "gm/types.h"
-#include "lb/lb_013B.h"
+#include "types.h"
+
+#include <melee/lb/lb_013B.h>
 
 /// @todo .sdata order hack
 #ifdef MUST_MATCH
@@ -57,31 +58,31 @@ union {
     char text[8];
 } lbl_804D3FA8 = { { 0x817C8146, 0x817C0000 } };
 
-extern HSD_Archive* lbl_804D65B8;
+HSD_Archive* lbl_804D65B8;
 
+#include "gm_1601.h"
 #include "gm_unsplit.h"
 #include "gmresultplayer.h"
 
-#include "baselib/dobj.h"
-#include "baselib/gobj.h"
-#include "baselib/gobjgxlink.h"
-#include "baselib/gobjobject.h"
-#include "baselib/gobjproc.h"
-#include "baselib/jobj.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/types.h"
-#include "gm/gm_1601.h"
-#include "if/ifcoget.h"
-#include "lb/lb_00B0.h"
-#include "lb/lbarchive.h"
-#include "lb/lbaudio_ax.h"
-#include "lb/lblanguage.h"
-#include "lb/lbspdisplay.h"
-#include "lb/lbvector.h"
-#include "mn/inlines.h"
-#include "mn/mnmain.h"
-#include "pl/player.h"
-#include "sc/types.h"
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/types.h>
+#include <sysdolphin/baselib/dobj.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/gobjgxlink.h>
+#include <sysdolphin/baselib/gobjobject.h>
+#include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <melee/if/ifcoget.h>
+#include <melee/lb/lb_00B0.h>
+#include <melee/lb/lbarchive.h>
+#include <melee/lb/lbaudio_ax.h>
+#include <melee/lb/lblanguage.h>
+#include <melee/lb/lbspdisplay.h>
+#include <melee/lb/lbvector.h>
+#include <melee/mn/inlines.h>
+#include <melee/mn/mnmain.h>
+#include <melee/pl/player.h>
+#include <melee/sc/types.h>
 
 MatchEnd* fn_80174274(void)
 {
@@ -876,7 +877,7 @@ void fn_801756E0(s32 slot)
     if (me->player_standings[slot].slot_type == Gm_PKind_NA) {
         goto grey_out;
     }
-    if (me->result == OUTCOME_NO_CONTEST || me->result == OUTCOME_RETRY) {
+    if (me->outcome == OUTCOME_NO_CONTEST || me->outcome == OUTCOME_RETRY) {
         skip = 1;
     } else {
         skip = 0;
@@ -938,7 +939,7 @@ void fn_80175880(s32 slot)
              (me->player_standings[slot].stocks > 0 ||
               (me->player_standings[slot].x28 == me->frame_count &&
                me->player_standings[lbl_8046DBE8.x6].stocks == 0))) ||
-            (gm_WasMatchCanceled(me->result) &&
+            (gm_WasMatchCanceled(me->outcome) &&
              (me->player_standings[slot].stocks > 0 ||
               me->player_standings[slot].score ==
                   me->player_standings[lbl_8046DBE8.x6].score)))
@@ -1147,10 +1148,11 @@ void fn_80175DC8(HSD_GObj* gobj)
     HSD_Text* title_text;
     s32 j;
 
-    PAD_STACK(24);
+    PAD_STACK(20);
 
     data = &lbl_8046DBE8;
     me = data->x94;
+    data_iter = data;
     {
         DynamicModelDesc* model = data->pnlsce->models[0];
         jobj = HSD_JObjLoadJoint(model->joint);
@@ -1170,8 +1172,8 @@ void fn_80175DC8(HSD_GObj* gobj)
     lb_80011E24(jobj, &sp100, 0x69, -1);
     data->x28 = sp100;
 
-    i = 0;
-    jobj_iter = &data->x34[i];
+    jobj_iter = (HSD_JObj**) (data_iter == data ? data_iter : data) + (i = 0);
+    jobj_iter += offsetof(ResultsData, x34) / sizeof(*jobj_iter);
     for (; i < 6; i++, jobj_iter++) {
         lb_80011E24(jobj, jobj_iter, i + 0x62, -1);
     }
@@ -1583,7 +1585,7 @@ void fn_80176D3C(Vec3* positions)
             winner = 3;
         }
 
-        if (me->result == OUTCOME_NO_CONTEST) {
+        if (me->outcome == OUTCOME_NO_CONTEST) {
             winner = 1;
         } else if (winner == 0) {
             goto loop_end;
@@ -1637,7 +1639,7 @@ void fn_80176F60(void)
     lb_8000C0E8(jobj, 0, temp_r27);
     HSD_JObjReqAnimAll(jobj, 0.0F);
     data->x20 = fn_80176BF0(jobj, temp_r30->player_standings[data->x6].ckind,
-                            gm_WasMatchCanceled(temp_r30->result));
+                            gm_WasMatchCanceled(temp_r30->outcome));
     aobj = data->x20->u.dobj->mobj->aobj;
     tmp = gm_80160854(data->x6, Player_GetTeam(data->x6),
                       temp_r30->is_teams == 1,
@@ -1762,7 +1764,7 @@ void gm_Scene_Results_OnEnter(void* arg0_)
     lbl_8046DBE8.x0_5 = arg0->x0_1;
 
     match_end = lbl_8046DBE8.x94;
-    if (gm_WasMatchCanceled(lbl_8046DBE8.x94->result)) {
+    if (gm_WasMatchCanceled(lbl_8046DBE8.x94->outcome)) {
         lbl_8046DBE8.num_pages = 2;
     } else {
         lbl_8046DBE8.num_pages = 3;
@@ -1788,7 +1790,7 @@ void gm_Scene_Results_OnEnter(void* arg0_)
     }
     fn_801771C0(&lbl_8046DBE8);
     if (match_end->player_standings[data->x6].slot_type == Gm_PKind_Human) {
-        if (!gm_WasMatchCanceled(match_end->result) &&
+        if (!gm_WasMatchCanceled(match_end->outcome) &&
             match_end->player_standings[data->x6].x3_6)
         {
             lb_80014574(data->x6, 3, 0x20, 0);
@@ -1816,7 +1818,7 @@ void gm_Scene_Results_OnEnter(void* arg0_)
     fn_80176F60();
     fn_8017AA78(&arg0->x1);
     fn_8017A004();
-    if (!gm_WasMatchCanceled(match_end->result)) {
+    if (!gm_WasMatchCanceled(match_end->outcome)) {
         lbAudioAx_80023F28(
             fn_80160400(match_end->player_standings[data->x6].ckind));
     }

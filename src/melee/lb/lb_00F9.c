@@ -1,33 +1,30 @@
 #include "lb_00F9.h"
 
-#include "platform.h"
-#include "stddef.h"
+#include "lbcollision.h"
+#include "lbspdisplay.h"
+#include "lbvector.h"
+#include "types.h"
 
 #include <placeholder.h>
 
-#include "baselib/forward.h"
-
-#include "baselib/psstructs.h"
-#include "baselib/tobj.h"
-
-#include "lb/forward.h"
-
-#include "lb/lbcollision.h"
-#include "lb/lbspdisplay.h"
-#include "lb/lbvector.h"
-#include "lb/types.h"
+#include "forward.h"
+#include <sysdolphin/baselib/forward.h>
 
 #include <math.h>
+#include <stddef.h>
 #include <dolphin/mtx.h>
-#include <baselib/cobj.h>
-#include <baselib/displayfunc.h>
-#include <baselib/dobj.h>
-#include <baselib/gobjobject.h>
-#include <baselib/jobj.h>
-#include <baselib/lobj.h>
-#include <baselib/memory.h>
-#include <baselib/quatlib.h>
+#include <sysdolphin/baselib/cobj.h>
+#include <sysdolphin/baselib/displayfunc.h>
+#include <sysdolphin/baselib/dobj.h>
+#include <sysdolphin/baselib/gobjobject.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <sysdolphin/baselib/lobj.h>
+#include <sysdolphin/baselib/memory.h>
+#include <sysdolphin/baselib/psstructs.h>
+#include <sysdolphin/baselib/quatlib.h>
+#include <sysdolphin/baselib/tobj.h>
 #include <melee/mp/mplib.h>
+#include <Runtime/platform.h>
 
 struct lb_Collider {
     /* 0x00 */ char pad_00[0x0C];

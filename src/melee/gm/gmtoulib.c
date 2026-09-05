@@ -10,54 +10,49 @@
 
 #include <placeholder.h>
 
-#include "baselib/debug.h"
-#include "baselib/fog.h"
-#include "baselib/gobjgxlink.h"
-#include "baselib/gobjobject.h"
-
-#include "ft/forward.h"
-#include "gm/forward.h"
-
-#include "lb/lblanguage.h"
-#include "lb/lbspdisplay.h"
-#include "mn/mnmain.h"
-#include "mn/mnname.h"
-#include "mn/mnstagesel.h"
-
-#include "pl/forward.h"
-
-#include "pl/player.h"
-#include "sc/types.h"
-
-#include <baselib/forward.h>
+#include "forward.h"
+#include <melee/ft/forward.h>
+#include <melee/pl/forward.h>
+#include <sysdolphin/baselib/forward.h>
 
 #include <m2c_macros.h>
 #include <stdio.h>
 #include <string.h>
-#include <baselib/cobj.h>
-#include <baselib/controller.h>
-#include <baselib/dobj.h>
-#include <baselib/gobj.h>
-#include <baselib/gobjplink.h>
-#include <baselib/gobjproc.h>
-#include <baselib/hsd_3915.h>
-#include <baselib/jobj.h>
-#include <baselib/mobj.h>
-#include <baselib/random.h>
-#include <baselib/sislib.h>
-#include <baselib/wobj.h>
+#include <sysdolphin/baselib/cobj.h>
+#include <sysdolphin/baselib/controller.h>
+#include <sysdolphin/baselib/debug.h>
+#include <sysdolphin/baselib/dobj.h>
+#include <sysdolphin/baselib/fog.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/gobjgxlink.h>
+#include <sysdolphin/baselib/gobjobject.h>
+#include <sysdolphin/baselib/gobjplink.h>
+#include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/hsd_3915.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <sysdolphin/baselib/mobj.h>
+#include <sysdolphin/baselib/random.h>
+#include <sysdolphin/baselib/sislib.h>
+#include <sysdolphin/baselib/wobj.h>
+#include <melee/lb/lblanguage.h>
+#include <melee/lb/lbspdisplay.h>
+#include <melee/mn/mnmain.h>
+#include <melee/mn/mnname.h>
+#include <melee/mn/mnstagesel.h>
+#include <melee/pl/player.h>
+#include <melee/sc/types.h>
 
-u8 lbl_804D6638[0x4];
 int lbl_804D663C;
+u8 lbl_804D6638[0x4];
 
 extern SceneDesc* lbl_804D666C;
-extern SceneDesc* lbl_804D6670;
 extern SceneDesc* lbl_804D6674;
 extern u8 lbl_804D6680[8];
 extern char* const lbl_804DA6B4;
 extern char* const lbl_804DA6B8;
 extern char* const lbl_804DA6BC;
 extern char* const lbl_804DA6C0;
+extern char* const lbl_804DA6C4;
 extern char* const lbl_804DA6C8;
 extern char* const lbl_804DA6CC;
 extern char* const lbl_804DA6D0;
@@ -95,6 +90,11 @@ typedef struct BracketSrcPtr {
     BracketSrcEntry* ptr;
 } BracketSrcPtr;
 
+typedef union lbl_803D9D20_u {
+    struct lbl_803D9D20_t fields;
+    u8 bytes[sizeof(struct lbl_803D9D20_t)];
+} lbl_803D9D20_u;
+
 static inline void gmTournament_SetBracketByes(BracketEntry* entries,
                                                s32 entrant_count)
 {
@@ -116,14 +116,19 @@ void fn_8018A514(int count, float val)
     s32 region;
     BracketEntry* entries;
     BracketSrcEntry* src;
-    BracketSrcPtr* srcs;
+    BracketSrcEntry** srcs;
     int i;
     s32 n;
 
+    entries = lbl_80473AB8;
+    /// @todo Dead read; a third early lbl_80473AB8-rooted expression is needed
+    /// so the compiler binds the .bss anchor to a register before
+    /// lbl_803D9D20.
+    (void) lbl_80473AB8;
     region = count < 9 ? 0 : count >= 14 ? 2 : 1;
 
-    srcs = (BracketSrcPtr*) ((BracketData*) lbl_80473AB8)->srcs;
-    src = srcs[region].ptr;
+    srcs = (BracketSrcEntry**) &lbl_804771B8;
+    src = srcs[region];
 
     if (count < 9) {
         for (i = 0; i < count; i++) {
@@ -139,43 +144,42 @@ void fn_8018A514(int count, float val)
         }
     }
 
-    n = lbl_803D9D20.x20[count];
+    n = ((lbl_803D9D20_u*) &lbl_803D9D20)->bytes[i = count + 0x20];
 
-    entries = lbl_80473AB8;
     for (i = 0; i < n; i++) {
-        entries[i].x0 = src->x0;
-        entries[i].x1 = src->x1;
-        entries[i].x2 = src->x2;
-        entries[i].x3 = src->x3;
-        entries[i].x4 = src->x4;
-        entries[i].x5 = src->x5;
-        entries[i].x6 = src->x6;
-        entries[i].x1C = val;
-        entries[i].xC = src->x8;
-        entries[i].x14 = src->xC;
-        entries[i].x10 = src->x10;
-        entries[i].x18 = src->x14;
-        entries[i].x20.r = src->x18;
-        entries[i].x20.g = src->x1A;
-        entries[i].x20.b = src->x1C;
-        entries[i].x20.a = src->x1E;
-        entries[i].x24 = src->x19;
-        entries[i].x25 = src->x1B;
-        entries[i].x26 = src->x1D;
-        entries[i].x27 = src->x1F;
-        entries[i].x28 = src->x20;
-        entries[i].slots[0].x52 = 9;
-        entries[i].slots[0].x32 = 0;
-        entries[i].slots[1].x52 = 9;
-        entries[i].slots[1].x32 = 0;
-        entries[i].slots[2].x52 = 9;
-        entries[i].slots[2].x32 = 0;
-        entries[i].slots[3].x52 = 9;
-        entries[i].slots[3].x32 = 0;
-        entries[i].slots[0].x30 = src->x21;
-        entries[i].slots[1].x30 = src->x22;
-        entries[i].slots[2].x30 = src->x23;
-        entries[i].slots[3].x30 = src->x24;
+        lbl_80473AB8[i].x0 = src->x0;
+        lbl_80473AB8[i].x1 = src->x1;
+        lbl_80473AB8[i].x2 = src->x2;
+        lbl_80473AB8[i].x3 = src->x3;
+        lbl_80473AB8[i].x4 = src->x4;
+        lbl_80473AB8[i].x5 = src->x5;
+        lbl_80473AB8[i].x6 = src->x6;
+        lbl_80473AB8[i].x1C = val;
+        lbl_80473AB8[i].xC = src->x8;
+        lbl_80473AB8[i].x14 = src->xC;
+        lbl_80473AB8[i].x10 = src->x10;
+        lbl_80473AB8[i].x18 = src->x14;
+        lbl_80473AB8[i].x20.r = src->x18;
+        lbl_80473AB8[i].x20.g = src->x1A;
+        lbl_80473AB8[i].x20.b = src->x1C;
+        lbl_80473AB8[i].x20.a = src->x1E;
+        lbl_80473AB8[i].x24 = src->x19;
+        lbl_80473AB8[i].x25 = src->x1B;
+        lbl_80473AB8[i].x26 = src->x1D;
+        lbl_80473AB8[i].x27 = src->x1F;
+        lbl_80473AB8[i].x28 = src->x20;
+        lbl_80473AB8[i].slots[0].x52 = 9;
+        lbl_80473AB8[i].slots[0].x32 = 0;
+        lbl_80473AB8[i].slots[1].x52 = 9;
+        lbl_80473AB8[i].slots[1].x32 = 0;
+        lbl_80473AB8[i].slots[2].x52 = 9;
+        lbl_80473AB8[i].slots[2].x32 = 0;
+        lbl_80473AB8[i].slots[3].x52 = 9;
+        lbl_80473AB8[i].slots[3].x32 = 0;
+        lbl_80473AB8[i].slots[0].x30 = src->x21;
+        lbl_80473AB8[i].slots[1].x30 = src->x22;
+        lbl_80473AB8[i].slots[2].x30 = src->x23;
+        lbl_80473AB8[i].slots[3].x30 = src->x24;
         src++;
     }
 
@@ -206,39 +210,43 @@ void fn_8018A970(int arg0)
 
 void fn_8018AA74(HSD_JObj* jobj, s32 entry_idx, s32 slot_idx)
 {
+    u8* px3;
+    s32 val1;
+    s32* p48;
     s32* p34;
     s32* p3C;
-    s32* p44;
-    s32* p38;
-    s32* p40;
-    s32* p48;
     BracketEntry* entry;
+    s32* p44;
     s32* pX18;
-    s32* pX10;
+    s32* p38;
     s32 xC;
-    s32 x14;
+    s32* p40;
     s32 x10;
     s32 x18;
     s32 val;
-    s32 val1;
+    s32* pX10;
     s32 val2;
     s32 tmp;
-    u8 x2;
+    u8 x3;
     u8 tm_x2E;
 
     TmData* tm = gm_GetTournamentData();
+    BracketData* bracket = (BracketData*) lbl_80473AB8;
 
-    p34 = &lbl_80473AB8[entry_idx].slots[slot_idx].x34;
-    p3C = &lbl_80473AB8[entry_idx].slots[slot_idx].x3C;
-    p44 = &lbl_80473AB8[entry_idx].slots[slot_idx].x44;
-    p38 = &lbl_80473AB8[entry_idx].slots[slot_idx].x38;
-    p40 = &lbl_80473AB8[entry_idx].slots[slot_idx].x40;
-    p48 = &lbl_80473AB8[entry_idx].slots[slot_idx].x48;
+    p34 = &bracket->entries[entry_idx].slots[slot_idx].x34;
+    p3C = &bracket->entries[entry_idx].slots[slot_idx].x3C;
+    p44 = &bracket->entries[entry_idx].slots[slot_idx].x44;
+    p38 = &bracket->entries[entry_idx].slots[slot_idx].x38;
+    p40 = &bracket->entries[entry_idx].slots[slot_idx].x40;
+    {
+        s32* slot_x48 = &bracket->entries[entry_idx].slots[slot_idx].x48;
+        p48 = slot_x48;
+    }
     entry = &lbl_80473AB8[entry_idx];
 
     if (entry->x1 != 0) {
-        u8* px3 = &entry->x3;
-        u8 x3 = *px3;
+        px3 = &entry->x3;
+        x3 = *px3;
         (void) px3;
         if (x3 == 0 && entry->x4 != 0) {
             switch (entry->x4) {
@@ -246,6 +254,7 @@ void fn_8018AA74(HSD_JObj* jobj, s32 entry_idx, s32 slot_idx)
                 xC = entry->xC;
                 pX18 = &entry->x18;
                 pX10 = &entry->x10;
+                (void) pX18;
                 *p3C = xC;
                 *p44 = xC;
                 *p34 = xC;
@@ -283,8 +292,7 @@ void fn_8018AA74(HSD_JObj* jobj, s32 entry_idx, s32 slot_idx)
                 }
                 case 1: {
                     xC = entry->xC;
-                    x14 = entry->x14;
-                    val1 = xC + x14;
+                    val1 = xC + entry->x14;
                     pX10 = &entry->x10;
                     pX18 = &entry->x18;
                     *p3C = val1;
@@ -302,9 +310,8 @@ void fn_8018AA74(HSD_JObj* jobj, s32 entry_idx, s32 slot_idx)
                     break;
                 }
                 default: {
-                    x14 = lbl_80473AB8[entry_idx].x14;
                     xC = lbl_80473AB8[entry_idx].xC;
-                    val1 = xC + x14 / 2;
+                    val1 = xC + lbl_80473AB8[entry_idx].x14 / 2;
                     *p3C = val1;
                     *p44 = val1;
                     *p34 = val1;
@@ -342,8 +349,7 @@ void fn_8018AA74(HSD_JObj* jobj, s32 entry_idx, s32 slot_idx)
                 }
                 case 1: {
                     xC = entry->xC;
-                    x14 = entry->x14;
-                    val1 = xC + x14;
+                    val1 = xC + entry->x14;
                     pX10 = &entry->x10;
                     pX18 = &entry->x18;
                     *p3C = val1;
@@ -376,8 +382,7 @@ void fn_8018AA74(HSD_JObj* jobj, s32 entry_idx, s32 slot_idx)
                 }
                 default: {
                     xC = lbl_80473AB8[entry_idx].xC;
-                    x14 = lbl_80473AB8[entry_idx].x14;
-                    val1 = xC + x14;
+                    val1 = xC + lbl_80473AB8[entry_idx].x14;
                     *p3C = val1;
                     *p44 = val1;
                     *p34 = val1;
@@ -395,24 +400,21 @@ void fn_8018AA74(HSD_JObj* jobj, s32 entry_idx, s32 slot_idx)
                 break;
             }
         } else {
-            x14 = lbl_80473AB8[entry_idx].x14;
             xC = lbl_80473AB8[entry_idx].xC;
-            val1 = xC + slot_idx * (x14 / (s32) x3);
+            val1 = xC + slot_idx * (lbl_80473AB8[entry_idx].x14 / (s32) x3);
             pX18 = &lbl_80473AB8[entry_idx].x18;
             *p3C = val1;
             *p44 = val1;
             *p34 = val1;
             {
-                x18 = lbl_80473AB8[entry_idx].x18;
-                x2 = lbl_80473AB8[entry_idx].x2;
                 x10 = lbl_80473AB8[entry_idx].x10;
-                val2 = x10 + x18 - x18 * x2;
+                val2 = x10 + *pX18 - *pX18 * bracket->entries[entry_idx].x2;
                 *p40 = val2;
                 *p48 = val2;
                 *p38 = val2;
             }
             *p40 = lbl_80473AB8[entry_idx].x10 +
-                   *pX18 * lbl_80473AB8[entry_idx].x2;
+                   *pX18 * bracket->entries[entry_idx].x2;
 
             if (*px3 == 1) {
                 tm_x2E = tm->x2E;
@@ -490,13 +492,23 @@ static inline BracketEntry* fn_8018B090_inline2(BracketEntry* bracket_entries,
     return &bracket_entries[bracket_entry_index];
 }
 
+static inline void fn_8018B090_inline3(BracketEntry* entry)
+{
+    fn_80190520((f32) (entry->xC + (entry->x14 / 2)),
+                -(f32) (entry->x10 + (entry->x18 / 2)), -150.0f);
+}
+
 void fn_8018B090(HSD_GObj* arg0)
 {
     BracketEntry* entries = lbl_80473AB8;
     TmData* tm = gm_GetTournamentData();
-    s32 var_r24 = 0;
-    s32 idx = fn_8018F74C();
+    HSD_JObj* jobj2;
+    s32 k;
     s32 i;
+    s32 idx;
+    s32 var_r24;
+    var_r24 = 0;
+    idx = fn_8018F74C();
 
     switch (tm->cur_option) {
     case 20:
@@ -507,7 +519,6 @@ void fn_8018B090(HSD_GObj* arg0)
             for (i = 0; i < 4; i++) {
                 if (entries[idx].slots[i].x30 != 0) {
                     HSD_JObj* jobj;
-                    HSD_JObj* jobj2;
                     jobj = fn_8018B090_inline0(entries, i, idx);
                     jobj2 = jobj;
                     if (entries[idx].x2 != 0) {
@@ -644,46 +655,46 @@ void fn_8018B090(HSD_GObj* arg0)
             sp = lbl_803B7C80;
             arr = sp.v;
             lbl_804D6630 += 1;
-            for (i = 0; i < 4; i++) {
-                if (entries[idx].slots[i].x30 != 0) {
-                    HSD_JObj* jobj = entries[idx].slots[i].x2C->hsd_obj;
+            for (k = 0; k < 4; k++) {
+                if (entries[idx].slots[k].x30 != 0) {
+                    HSD_JObj* jobj = entries[idx].slots[k].x2C->hsd_obj;
                     if (entries[idx].x2 != 0) {
                         HSD_JObjSetTranslateY(
-                            jobj, -((f32) entries[idx].slots[i].x40 -
+                            jobj, -((f32) entries[idx].slots[k].x40 -
                                     (0.1f * (f32) arr[lbl_804D6630 % 10])));
                     } else {
                         switch (entries[idx].x4) {
                         case 1:
-                            if (i == 0) {
+                            if (k == 0) {
                                 HSD_JObjSetTranslateY(
                                     jobj,
                                     -((0.1f * (f32) arr[lbl_804D6630 % 10]) +
-                                      (f32) entries[idx].slots[i].x40));
+                                      (f32) entries[idx].slots[k].x40));
                             } else {
                                 HSD_JObjSetTranslateY(
                                     jobj,
-                                    -((f32) entries[idx].slots[i].x40 -
+                                    -((f32) entries[idx].slots[k].x40 -
                                       (0.1f * (f32) arr[lbl_804D6630 % 10])));
                             }
                             break;
                         case 2:
                         case 3:
-                            if (i <= 1) {
+                            if (k <= 1) {
                                 HSD_JObjSetTranslateY(
                                     jobj,
                                     -((0.1f * (f32) arr[lbl_804D6630 % 10]) +
-                                      (f32) entries[idx].slots[i].x40));
+                                      (f32) entries[idx].slots[k].x40));
                             } else {
                                 HSD_JObjSetTranslateY(
                                     jobj,
-                                    -((f32) entries[idx].slots[i].x40 -
+                                    -((f32) entries[idx].slots[k].x40 -
                                       (0.1f * (f32) arr[lbl_804D6630 % 10])));
                             }
                             break;
                         default:
                             HSD_JObjSetTranslateY(
                                 jobj, -((0.1f * (f32) arr[lbl_804D6630 % 10]) +
-                                        (f32) entries[idx].slots[i].x40));
+                                        (f32) entries[idx].slots[k].x40));
                             break;
                         }
                     }
@@ -701,8 +712,7 @@ void fn_8018B090(HSD_GObj* arg0)
     case 32: {
         s32 h = entries[idx].x18;
         if (h != 0) {
-            fn_80190520((f32) (entries[idx].xC + (entries[idx].x14 / 2)),
-                        -(f32) (entries[idx].x10 + (h / 2)), -150.0f);
+            fn_8018B090_inline3(&entries[idx]);
             for (i = 0; i < 4; i++) {
                 if (entries[idx].slots[i].x4C == 0) {
                     entries[idx].slots[i].x3C =
@@ -758,9 +768,10 @@ void fn_8018B090(HSD_GObj* arg0)
                 }
             }
             if (var_r24 == 4) {
-                s32 slot_idx = lbl_804D6634;
-                entries[idx].slots[slot_idx].x3C =
-                    lbl_803D9E1C[tm->entrants][0];
+                s32 slot_idx;
+                s32 ent;
+                entries[idx].slots[slot_idx = lbl_804D6634].x3C =
+                    lbl_803D9E1C[ent = tm->entrants][0];
                 entries[idx].slots[slot_idx].x40 =
                     lbl_803D9E1C[tm->entrants][1];
                 tm->cur_option = 0x22;
@@ -1779,8 +1790,6 @@ void fn_8018E85C(DynamicModelDesc* model, s32 flag)
     }
 }
 
-char* const lbl_804DA6C4 = lbl_803D9EE8;
-
 #ifdef MUST_MATCH
 #pragma push
 #pragma auto_inline off
@@ -1874,6 +1883,15 @@ void fn_8018ECA8(s32 char_id, s32 name_type, s32 jobj_idx1, f32 pos_x,
                             GetNameText((u8) char_id));
     }
 }
+
+char* const lbl_804DA6B4 = lbl_803D9EE8;
+char* const lbl_804DA6B8 = lbl_803D9EF4;
+char* const lbl_804DA6BC = lbl_803D9F00;
+char* const lbl_804DA6C0 = lbl_803D9F00;
+char* const lbl_804DA6C4 = lbl_803D9EE8;
+char* const lbl_804DA6C8 = lbl_803D9EF4;
+char* const lbl_804DA6CC = lbl_803D9F00;
+char* const lbl_804DA6D0 = lbl_803D9F00;
 
 /// Formats a tournament slot display name into a destination buffer.
 void fn_8018F00C(char* dest, s32 slot_id)
@@ -2297,7 +2315,7 @@ void fn_8018F888(void)
 
     lbl_80473AB8[i].x20.g = 0;
 
-    if (gm_804771C4.x37[0].x8 != 5) {
+    if (gm_804771C4.x33 != 5) {
         return;
     }
 
@@ -2332,7 +2350,7 @@ void fn_8018FA24(void)
 
     PAD_STACK(8);
 
-    tmdata = (u8*) &gm_804771C4 + 0xc;
+    tmdata = (u8*) &gm_804771C4;
 
     entry = lbl_80473AB8;
     for (i = 0; i < 64; entry++, i++) {
@@ -2661,7 +2679,7 @@ void gm_801905F0(StartMeleeData* arg0)
     arg0->rules.xB = gmMainLib_8015CC58()->item_freq;
     arg0->rules.x2_2 = false;
     arg0->rules.x18 = 0;
-    arg0->rules.x34 = 1.0f;
+    arg0->rules.game_speed = 1.0f;
     arg0->rules.x30 = fn_801653E8(rules->damage_ratio);
     arg0->rules.x3_4 = false;
     arg0->rules.x3_5 = false;
@@ -2688,7 +2706,7 @@ void gm_801905F0(StartMeleeData* arg0)
     } else {
         arg0->rules.x3_0 = false;
     }
-    gm_80167A14(arg0->players);
+    gm_SetupAllPlayerDefaults(arg0->players);
 
     for (i = 0; i < 4; i++) {
         if (i < tm->x30) {
@@ -2711,7 +2729,7 @@ void gm_801905F0(StartMeleeData* arg0)
             if (tm->x4B8[i].x0 == 1) {
                 arg0->players[i].rumble_enabled = false;
             }
-            arg0->players[i].xE = 4;
+            arg0->players[i].cpu_kind = 4;
             arg0->players[i].cpu_level = tm->x4B8[i].x4;
             arg0->players[i].x12 = 0;
             if (gmMainLib_GetGameRules()->handicap != 0) {
@@ -2734,11 +2752,3 @@ void gm_801905F0(StartMeleeData* arg0)
 
     fn_8019EF08(&sp18);
 }
-
-char* const lbl_804DA6B4 = NULL;
-char* const lbl_804DA6B8 = NULL;
-char* const lbl_804DA6BC = NULL;
-char* const lbl_804DA6C0 = NULL;
-char* const lbl_804DA6C8 = NULL;
-char* const lbl_804DA6CC = NULL;
-char* const lbl_804DA6D0 = NULL;

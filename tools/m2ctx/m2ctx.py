@@ -36,7 +36,7 @@ MWCC_FLAGS = [
     "-i",
     "src/melee",
     "-i",
-    "src/melee/ft/chara",
+    "src/melee/ft/kinds",
     "-I-",
     "-i",
     "src",
@@ -44,8 +44,6 @@ MWCC_FLAGS = [
     "src/MSL",
     "-i",
     "src/Runtime",
-    "-i",
-    "src/sysdolphin",
     "-i",
     "extern/dolphin/include",
     "-DM2CTX",
@@ -75,9 +73,8 @@ def pcpp_import(in_file: Path, quiet: bool) -> str:
                 "src",
                 "src/MSL",
                 "src/Runtime",
-                "src/sysdolphin",
                 "src/melee",
-                "src/melee/ft/chara",
+                "src/melee/ft/kinds",
                 "extern/dolphin/include",
             ]
             defines = [

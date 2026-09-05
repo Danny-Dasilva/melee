@@ -2,7 +2,6 @@
 #define MELEE_LB_TYPES_H
 
 #include <placeholder.h>
-#include <platform.h>
 
 #include <melee/gr/forward.h>
 #include <melee/lb/forward.h> // IWYU pragma: export
@@ -10,6 +9,7 @@
 
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+#include <Runtime/platform.h>
 
 struct HitResult {
     HSD_JObj* bone;
@@ -142,9 +142,9 @@ struct ShieldDesc {
 struct lbRefract_CallbackData {
     void* buffer;    /// @brief Base address of texture buffer.
     s32 format;      /// @brief Texture format (3=IA4, 4=IA8, 6=RGBA8).
-    s32 width;       /// @brief Texture width in pixels.
-    s32 height;      /// @brief Texture height in pixels.
-    s32 row_stride;  /// @brief Bytes per row (32/64-byte aligned).
+    u32 width;       /// @brief Texture width in pixels.
+    u32 height;      /// @brief Texture height in pixels.
+    u32 row_stride;  /// @brief Bytes per row (32/64-byte aligned).
     s32 buffer_size; /// @brief Total buffer size from GXGetTexBufferSize.
     void* callback0; /// @brief Write callback function.
     void* callback1; /// @brief Read callback function.

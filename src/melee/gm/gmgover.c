@@ -1,13 +1,12 @@
+#include "gm_1601.h"
+#include "gm_16F1.h"
 #include "gm_unsplit.h"
 #include "gmevent.h"
+#include "types.h"
 
-#include "ft/forward.h"
+#include <melee/ft/forward.h>
 
-#include "melee/gm/gm_1601.h"
-#include "melee/gm/gm_16F1.h"
-#include "melee/gm/gm_unsplit.h"
-#include "melee/gm/types.h"
-#include "melee/lb/lbmthp.h"
+#include <melee/lb/lbmthp.h>
 
 /* 1BEE9C */ static void gm_801BEE9C(GameModeState*);
 /* 1BEF84 */ static void gm_801BEF84(GameModeState*);
@@ -114,8 +113,8 @@ void gm_801BEE9C(GameModeState* arg0)
             gm_SetPendingGameMode(*game_mode);
         }
     } else {
-        gm_801736E8(gm_801BEFB0(), gm_801BEFD0(), gm_801BF010(), gm_801BEFF0(),
-                    ckind, *game_mode);
+        gm_InitChallengerData(gm_801BEFB0(), gm_801BEFD0(), gm_801BF010(),
+                              gm_801BEFF0(), ckind, *game_mode);
         gm_SetPendingGameMode(GM_CHALLENGER_APPROACH);
     }
     gm_SetNewGameModePending();

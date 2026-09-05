@@ -1,14 +1,13 @@
 #include "bytecode.h"
 
-#include <platform.h>
-
-#include "baselib/debug.h"
-#include "baselib/list.h"
-#include "baselib/random.h"
-#include "baselib/util.h"
+#include "debug.h"
+#include "list.h"
+#include "random.h"
+#include "util.h"
 
 #include <math.h>
 #include <dolphin/os.h>
+#include <Runtime/platform.h>
 
 typedef union {
     void* p;

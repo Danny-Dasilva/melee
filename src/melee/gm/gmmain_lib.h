@@ -1,11 +1,10 @@
 #ifndef GALE01_15CC34
 #define GALE01_15CC34
 
-#include <platform.h>
-
 #include <melee/gm/forward.h>
 
 #include <melee/gm/types.h>
+#include <Runtime/platform.h>
 
 /* 15CC34 */ GameRules* gmMainLib_GetGameRules(void);
 /* 15CC40 */ struct gmm_x1868* gmMainLib_GetSaveData(void);
@@ -117,7 +116,7 @@
 /* 15DB2C */ void gmMainLib_8015DB2C(u8);
 /* 15DB6C */ u8 gmMainLib_8015DB6C(u8);
 /* 15DB80 */ void gmMainLib_8015DB80(void);
-/* 15DBF4 */ s32 gmMainLib_8015DBF4(s32);
+/* 15DBF4 */ void gmMainLib_8015DBF4(s32);
 /* 15EA80 */ void gmMainLib_8015EA80(void);
 /* 15ECB0 */ int gmMainLib_8015ECB0(void);
 /* 15ECBC */ void gmMainLib_8015ECBC(void);

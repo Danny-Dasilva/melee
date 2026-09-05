@@ -1,13 +1,11 @@
 #include "lbcardgame.h"
 
+#include "lbarchive.h"
+
 #include "lbcardgame.static.h"
 
-#include "gm/gm_unsplit.h"
-#include "gm/gmmain_lib.h"
-#include "if/textlib.h"
-#include "lb/lbarchive.h"
-#include "lb/lbcardnew.h"
-#include "lb/lblanguage.h"
+#include "lbcardnew.h"
+#include "lblanguage.h"
 
 #include <dolphin/card.h> // IWYU pragma: keep
 #include <dolphin/os.h>
@@ -17,6 +15,9 @@
 #include <sysdolphin/baselib/gobjobject.h>
 #include <sysdolphin/baselib/gobjproc.h>
 #include <sysdolphin/baselib/jobj.h>
+#include <melee/gm/gm_unsplit.h>
+#include <melee/gm/gmmain_lib.h>
+#include <melee/if/textlib.h>
 
 #define _p(x) (lb_80433318.x)
 
@@ -218,9 +219,9 @@ void lb_8001CDB4(void)
     }
 }
 
-void lb_8001CE00(void)
+void lbCardGame_UpdatePowerTime(void)
 {
-    HSD_ASSERT(0x2A3, _p(enable));
+    HSD_ASSERT(675, _p(enable));
     *gm_GetPowerTime() += gmMainLib_8015FC74();
     _p(xC) = true;
 }
@@ -273,7 +274,7 @@ void lb_8001CF18(void)
     }
 }
 
-void lb_8001D164(int arg0)
+void lbCardGame_LoadArchive(int arg0)
 {
     if (_p(x5C) == 0) {
         lbArchive_80016DBC("LbMcGame.", &_p(x5C), "MemCardIconData", 0);

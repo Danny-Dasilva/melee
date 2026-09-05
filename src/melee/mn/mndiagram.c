@@ -1,32 +1,32 @@
-#include "lb/lblanguage.h"
-#include "mn/types.h"
-#define MNDIAGRAM_SOURCE
-#include "mndiagram.static.h"
-#include "mndiagram2.static.h"
+#include "inlines.h"
 
-#include "baselib/debug.h"
-#include "baselib/gobj.h"
-#include "baselib/gobjgxlink.h"
-#include "baselib/gobjobject.h"
-#include "baselib/gobjplink.h"
-#include "baselib/gobjproc.h"
-#include "baselib/gobjuserdata.h"
-#include "baselib/jobj.h"
-#include "baselib/memory.h"
-#include "dolphin/types.h"
-#include "gm/gm_1601.h"
-#include "gm/gmmain_lib.h"
-#include "gm/types.h"
-#include "lb/lb_00B0.h"
-#include "lb/lb_00CE.h"
-#include "lb/lbarchive.h"
-#include "lb/lbaudio_ax.h"
-#include "lb/lbspdisplay.h"
-#include "mn/inlines.h"
-#include "mn/mndiagram2.h"
-#include "mn/mndiagram3.h"
-#include "mn/mnmain.h"
-#include "mn/mnname.h"
+#include "mndiagram.static.h"
+
+#include "mndiagram2.h"
+#include "mndiagram3.h"
+#include "mnmain.h"
+#include "mnname.h"
+#include "types.h"
+
+#include <dolphin/types.h>
+#include <sysdolphin/baselib/debug.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/gobjgxlink.h>
+#include <sysdolphin/baselib/gobjobject.h>
+#include <sysdolphin/baselib/gobjplink.h>
+#include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/gobjuserdata.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <sysdolphin/baselib/memory.h>
+#include <melee/gm/gm_1601.h>
+#include <melee/gm/gmmain_lib.h>
+#include <melee/gm/types.h>
+#include <melee/lb/lb_00B0.h>
+#include <melee/lb/lb_00CE.h>
+#include <melee/lb/lbarchive.h>
+#include <melee/lb/lbaudio_ax.h>
+#include <melee/lb/lblanguage.h>
+#include <melee/lb/lbspdisplay.h>
 
 /// @todo Split-derived data; types are inferred.
 void* mnDiagram_804A0814[4];
@@ -196,12 +196,12 @@ u32 mnDiagram_ConvertDistanceForDisplay(u32 distance)
     return distance / 100;
 }
 
-s32 mnDiagram_GetHitPercentage(int is_name_mode, u8 player_index)
+s32 mnDiagram_GetHitPercentage(u8 is_name_mode, u8 player_index)
 {
     f32 player_attacks;
     f32 tag_player_attacks;
 
-    if ((u8) is_name_mode != 0) {
+    if (is_name_mode != 0) {
         if (GetPersistentNameData(player_index)->attacks_total != 0) {
             tag_player_attacks =
                 GetPersistentNameData(player_index)->attacks_total;
@@ -258,12 +258,12 @@ s32 mnDiagram_GetPlayPercentage(u8 is_name_mode, u8 player_index)
     return 0;
 }
 
-s32 mnDiagram_GetAveragePlayerCount(int is_name_mode, u8 player_index)
+s32 mnDiagram_GetAveragePlayerCount(u8 is_name_mode, u8 player_index)
 {
     f32 temp_f31;
     f32 temp_f31_2;
 
-    if ((u8) is_name_mode != 0) {
+    if (is_name_mode != 0) {
         if (GetPersistentNameData((s32) player_index)->match_count != 0) {
             temp_f31_2 =
                 (f32) GetPersistentNameData((s32) player_index)->match_count;
@@ -926,6 +926,38 @@ static inline u8 mnDiagram_GetVisibleNameFrom(u8* sorted, int start, int rank)
     return p[0x1C];
 }
 
+static inline u8 mnDiagram_GetVisibleNameRowForInput(u8* sorted, int start,
+                                                     int rank)
+{
+    u8* p;
+    u8* p2;
+    int remaining;
+    int idx;
+
+    remaining = rank;
+    p = sorted;
+    p = p + start;
+    idx = start;
+    p = p + 0x1C;
+    while (remaining > 0) {
+        p2 = p;
+    loop:
+        idx++;
+        p2++;
+        p++;
+        if (idx >= 0x78) {
+            return 0x78;
+        }
+        if (GetNameText(*p2) == NULL) {
+            goto loop;
+        }
+        remaining--;
+    }
+    p = sorted;
+    p += idx;
+    return p[0x1C];
+}
+
 static inline u8 mnDiagram_GetVisibleNameFrom2(u8* sorted, int start, int rank)
 {
     int remaining;
@@ -977,17 +1009,18 @@ loop:
 static inline u8 mnDiagram_FindNextFighter(u8* sorted,
                                            SelectableCharacterKind cur)
 {
-    u8* p = sorted + cur;
-    SelectableCharacterKind found = cur;
-loop:
-    found++;
-    p++;
-    if (found >= SELKIND_COUNT) {
-        return cur;
-    }
-    if (mn_IsFighterUnlocked(*p) == 0) {
-        goto loop;
-    }
+    u8* p;
+    SelectableCharacterKind found;
+
+    found = cur;
+    p = sorted + cur;
+    do {
+        found++;
+        p++;
+        if (found >= SELKIND_COUNT) {
+            return cur;
+        }
+    } while (mn_IsFighterUnlocked(*p) == 0);
     return found;
 }
 
@@ -1035,18 +1068,18 @@ loop:
     return (u8) found;
 }
 
-static inline u8 mnDiagram_FindNextName(s32 cur)
+static inline int mnDiagram_FindNextName(s32 cur)
 {
     s32 found = cur;
 loop:
     found++;
     if (found >= 0x78) {
-        return cur;
+        return (u8) cur;
     }
     if (GetNameText(found & 0xFF) == NULL) {
         goto loop;
     }
-    return found;
+    return (u8) found;
 }
 
 static inline u8 mnDiagram_GetVisibleNameCursorFrom(u8* sorted, int start,
@@ -1114,6 +1147,112 @@ static inline u8 mnDiagram_GetVisibleFighterCursorFrom(u8* sorted, int start,
     return result;
 }
 
+static inline u8 mnDiagram_GetVisibleFighterColumnForInput(u8* sorted,
+                                                           int start, int rank)
+{
+    u8 result;
+    int idx;
+    u8* p;
+    u8* p2;
+    int remaining;
+
+    remaining = rank;
+    idx = start;
+    p = sorted + start;
+    while (remaining >= 0) {
+        if (remaining == 0) {
+            result = sorted[idx];
+            break;
+        }
+        p2 = p;
+    loop:
+        idx++;
+        p2++;
+        p++;
+        if (idx >= 0x19) {
+            result = 0x19;
+            break;
+        }
+        if (mn_IsFighterUnlocked(*p2) == 0) {
+            goto loop;
+        }
+        remaining--;
+    }
+    return result;
+}
+
+static inline u8 mnDiagram_GetVisibleFighterRowForInput(u8* sorted,
+                                                        Diagram* data,
+                                                        const u16* selection)
+{
+    u16 selected_word;
+    u16 cursor_word;
+    int start;
+    u8 result;
+    u8* p;
+    u8* p2;
+    int remaining;
+
+    selected_word = *selection;
+    cursor_word = data->fighter_cursor_pos;
+    remaining = selected_word >> 8;
+    start = cursor_word >> 8;
+    p = sorted + start;
+    while (remaining >= 0) {
+        if (remaining == 0) {
+            result = sorted[start];
+            break;
+        }
+        p2 = p;
+    loop:
+        start++;
+        p2++;
+        p++;
+        if (start >= 0x19) {
+            result = 0x19;
+            break;
+        }
+        if (mn_IsFighterUnlocked(*p2) == 0) {
+            goto loop;
+        }
+        remaining--;
+    }
+    return result;
+}
+
+static inline u8 mnDiagram_GetVisibleFighterFromPointer(const u8* sorted,
+                                                        u8* p, int start,
+                                                        int rank)
+{
+    u8 result;
+    u8* p2;
+    int remaining;
+    int idx;
+
+    remaining = rank;
+    idx = start;
+    while (remaining >= 0) {
+        if (remaining == 0) {
+            result = sorted[idx];
+            break;
+        }
+        p2 = p;
+    loop:
+        idx++;
+        p2++;
+        p++;
+        if (idx >= 0x19) {
+            result = 0x19;
+            break;
+        }
+        if (mn_IsFighterUnlocked(*p2) == 0) {
+            goto loop;
+        }
+        remaining--;
+    }
+    return result;
+}
+
 static inline u8 mnDiagram_GetVisibleFighterCursorFrom2(u8* sorted, int start,
                                                         int rank)
 {
@@ -1148,6 +1287,37 @@ static inline u8 mnDiagram_GetVisibleFighterCursorFrom2(u8* sorted, int start,
     return result;
 }
 
+static inline Diagram* mnDiagram_GetCurrentDiagramData(void)
+{
+    return mnDiagram_804D6C10->user_data;
+}
+
+static inline u8 mnDiagram_GetVisibleNameColumnForInput(int start, int rank)
+{
+    while (rank > 0) {
+        do {
+            start++;
+            if (start >= 0x78) {
+                return 0x78;
+            }
+        } while (GetNameText(mnDiagram_GetNameByIndex(start)) == NULL);
+        rank--;
+    }
+    return mnDiagram_GetNameByIndex(start);
+}
+
+static inline s32 mnDiagram_CountUnlockedFightersForInput(void)
+{
+    int i;
+    s32 count = 0;
+    for (i = 0; i < 0x19; i++) {
+        if (mn_IsFighterUnlocked(i) != 0) {
+            count++;
+        }
+    }
+    return count;
+}
+
 /// @brief Per-frame input handler for the VS Records "diagram" grid screen.
 ///
 /// Dispatches the current frame's menu input:
@@ -1164,30 +1334,20 @@ static inline u8 mnDiagram_GetVisibleFighterCursorFrom2(u8* sorted, int start,
 ///   - D-pad (1/2/4/8): move the cursor within the grid, scrolling the data
 ///                  window by a page when moving past a visible edge.
 ///
-/// The "visible entry" scans skip locked fighters / empty name slots, and are
-/// factored into the mnDiagram_GetVisible*From /
-/// mnDiagram_Get{Prev,Next}*Index helpers shared with mndiagram2.
-static inline Diagram* mnDiagram_GetCurrentDiagramData(void)
-{
-    return mnDiagram_804D6C10->user_data;
-}
-
+/// The visible-entry scans skip locked fighters and empty name slots.
 void mnDiagram_InputProc(HSD_GObj* gobj)
 {
-    u8* ptr;
     HSD_GObjProc* proc;
     u8 row_result;
     s32 i;
-    u8* ptr2;
-    u8* ptr3;
+    u16* selection;
     s16 new_var;
     u8* sorted = mnDiagram_804A0750.sorted_fighters;
     Diagram* data = mnDiagram_GetCurrentDiagramData();
     u32 input = mn_80229624(4);
-    s32 count = 0;
+    s32 count;
     s32 col;
     s32 row;
-    s32 row2;
     s32 new_var2;
     s32 row3;
     s32 row4;
@@ -1204,7 +1364,8 @@ void mnDiagram_InputProc(HSD_GObj* gobj)
     s32 cur;
     s32 cursor_pos;
     s32 count2;
-    PAD_STACK(48);
+    /* Preserve the original 0x80-byte frame while this remains unmatched. */
+    PAD_STACK(24);
     mn_804A04F0.buttons = input;
     count2 = 0;
     if (input & MenuInput_Confirm) {
@@ -1218,71 +1379,21 @@ void mnDiagram_InputProc(HSD_GObj* gobj)
         if (data->is_name_mode != 0) {
             col = mn_804A04F0.hovered_selection;
             cur = col;
-            col_result = mnDiagram_GetVisibleNameFrom(
-                sorted, (u8) data->name_cursor_pos, (u8) cur);
+            col_result = mnDiagram_GetVisibleNameColumnForInput(
+                (u8) data->name_cursor_pos, (u8) cur);
             row = mn_804A04F0.hovered_selection >> 8;
-            (void) row;
             cursor_pos = data->name_cursor_pos;
-            row_result = mnDiagram_GetVisibleNameFrom(
-                sorted, cursor_pos >> 8, mn_804A04F0.hovered_selection >> 8);
+            row_result = mnDiagram_GetVisibleNameRowForInput(
+                sorted, cursor_pos >> 8, row);
             mnDiagram_CreatePopup(col_result, row_result, 1);
             return;
         }
-        i = (u8) data->fighter_cursor_pos;
-        col = mn_804A04F0.hovered_selection;
-        ptr = sorted + i;
-        goto fc_test;
-    fc_outer:
-        if (col == 0) {
-            col_result2 = sorted[i];
-        } else {
-            ptr2 = ptr;
-        fc_inner:
-            i++;
-
-            ptr2++;
-            ptr++;
-            if (i >= 0x19) {
-                col_result2 = 0x19;
-            } else if (mn_IsFighterUnlocked(*ptr2) != 0) {
-                col--;
-            fc_test:
-                if (col >= 0) {
-                    goto fc_outer;
-                }
-
-            } else {
-                goto fc_inner;
-            }
-        }
-
-        row2 = mn_804A04F0.hovered_selection >> 8;
-        i = data->fighter_cursor_pos >> 8;
-        ptr = sorted + i;
-        goto fr_test;
-    fr_outer:
-        if (row2 == 0) {
-            row_result2 = sorted[i];
-        } else {
-            ptr2 = ptr;
-        fr_inner:
-            i++;
-
-            ptr2++;
-            ptr++;
-            if (i >= 0x19) {
-                row_result2 = 0x19;
-            } else if (mn_IsFighterUnlocked(*ptr2) != 0) {
-                row2--;
-            fr_test:
-                if (row2 >= 0) {
-                    goto fr_outer;
-                }
-
-            } else {
-                goto fr_inner;
-            }
-        }
+        selection = &mn_804A04F0.hovered_selection;
+        row_result2 = (u8) data->fighter_cursor_pos;
+        col_result2 = mnDiagram_GetVisibleFighterColumnForInput(
+            sorted, row_result2, (u8) *selection);
+        row_result2 =
+            mnDiagram_GetVisibleFighterRowForInput(sorted, data, selection);
 
         mnDiagram_CreatePopup(col_result2, row_result2, 0);
         return;
@@ -1343,13 +1454,7 @@ void mnDiagram_InputProc(HSD_GObj* gobj)
                                   data->name_cursor_pos >> 8);
             return;
         }
-        count = 0;
-        ptr3 = sorted;
-        for (i = 0; i < 0x19; i++) {
-            if (mn_IsFighterUnlocked(i) != 0) {
-                count++;
-            }
-        }
+        count = mnDiagram_CountUnlockedFightersForInput();
 
         new_var2 = count;
         if (((s32) ((u8) mn_804A04F0.hovered_selection)) >= new_var2) {
@@ -1391,6 +1496,7 @@ void mnDiagram_InputProc(HSD_GObj* gobj)
                 }
             }
         } else if (input & 2) {
+            u8 next_name;
             col = (u8) mn_804A04F0.hovered_selection;
             if ((col < 9) && (count > (col + 1))) {
                 sfxMove();
@@ -1401,35 +1507,14 @@ void mnDiagram_InputProc(HSD_GObj* gobj)
             }
             if (count > 0xA) {
                 cur = (u8) data->name_cursor_pos;
-                found = mnDiagram_FindNextName(cur);
-                if (cur != found) {
-                    row2 = 0xA;
-                    ptr2 = sorted + cur;
-                    ptr2 = ptr2 + 0x1C;
-                dn_n_outer:
-                    ptr = ptr2;
-
-                dn_n_inner:
-                    cur++;
-
-                    ptr++;
-                    ptr2++;
-                    if (cur >= 0x78) {
-                        col_result3 = 0x78;
-                    } else if (GetNameText(*ptr) != 0L) {
-                        row2--;
-                        if (row2 <= 0) {
-                            col_result3 = sorted[cur + 0x1C];
-                        } else {
-                            goto dn_n_outer;
-                        }
-                    } else {
-                        goto dn_n_inner;
-                    }
+                next_name = (u8) mnDiagram_FindNextName(cur);
+                if (cur != next_name) {
+                    col_result3 =
+                        mnDiagram_GetVisibleNameFrom(sorted, cur, 0xA);
                     if (col_result3 != 0x78) {
                         sfxMove();
                         data->name_cursor_pos =
-                            (data->name_cursor_pos & 0xFF00) | found;
+                            (data->name_cursor_pos & 0xFF00) | next_name;
                         mnDiagram_RefreshGrid(mnDiagram_804D6C10,
                                               (u8) data->name_cursor_pos,
                                               data->name_cursor_pos >> 8);
@@ -1457,6 +1542,7 @@ void mnDiagram_InputProc(HSD_GObj* gobj)
                 }
             }
         } else if (input & 8) {
+            u8 next_name;
             row4 = mn_804A04F0.hovered_selection >> 8;
             if ((row4 < 6) && (count > (row4 + 1))) {
                 sfxMove();
@@ -1466,35 +1552,13 @@ void mnDiagram_InputProc(HSD_GObj* gobj)
             }
             if (count > 7) {
                 cur = data->name_cursor_pos >> 8;
-                found = mnDiagram_FindNextName(cur);
-                if (cur != found) {
-                    row2 = 7;
-                    ptr2 = sorted + cur;
-                    ptr2 = ptr2 + 0x1C;
-                rt_n_outer:
-                    ptr = ptr2;
-
-                rt_n_inner:
-                    cur++;
-
-                    ptr++;
-                    ptr2++;
-                    if (cur >= 0x78) {
-                        row_result3 = 0x78;
-                    } else if (GetNameText(*ptr) != 0L) {
-                        row2--;
-                        if (row2 <= 0) {
-                            row_result3 = sorted[cur + 0x1C];
-                        } else {
-                            goto rt_n_outer;
-                        }
-                    } else {
-                        goto rt_n_inner;
-                    }
+                next_name = (u8) mnDiagram_FindNextName(cur);
+                if (cur != next_name) {
+                    row_result3 = mnDiagram_GetVisibleNameFrom(sorted, cur, 7);
                     if (row_result3 != 0x78) {
                         sfxMove();
                         data->name_cursor_pos =
-                            ((u8) data->name_cursor_pos) | (found << 8);
+                            ((u8) data->name_cursor_pos) | (next_name << 8);
                         mnDiagram_RefreshGrid(mnDiagram_804D6C10,
                                               (u8) data->name_cursor_pos,
                                               data->name_cursor_pos >> 8);
@@ -1504,11 +1568,7 @@ void mnDiagram_InputProc(HSD_GObj* gobj)
         }
     } else {
         new_var = 0;
-        for (count = count2; count < 0x19; count++) {
-            if (mn_IsFighterUnlocked(count) != new_var) {
-                count2++;
-            }
-        }
+        count2 = mnDiagram_CountUnlockedFightersForHeaders();
 
         if (input & 1) {
             col = (u8) mn_804A04F0.hovered_selection;
@@ -1532,6 +1592,7 @@ void mnDiagram_InputProc(HSD_GObj* gobj)
                 }
             }
         } else if (input & 2) {
+            u8* nav_ptr;
             col = (u8) mn_804A04F0.hovered_selection;
             if ((col < 9) && (count2 > (col + 1))) {
                 sfxMove();
@@ -1542,31 +1603,11 @@ void mnDiagram_InputProc(HSD_GObj* gobj)
             }
             if (count2 > 0xA) {
                 cur = (u8) data->fighter_cursor_pos;
-                ptr = sorted + cur;
+                nav_ptr = sorted + cur;
                 row5 = mnDiagram_FindNextFighter(sorted, cur);
                 found = row5;
-                row2 = 0xA;
-            dn_f_outer:
-                if (row2 == new_var) {
-                    col_result4 = sorted[cur];
-                } else {
-                    ptr3 = ptr;
-                dn_f_inner:
-                    cur++;
-
-                    ptr3++;
-                    ptr++;
-                    if (cur >= 0x19) {
-                        col_result4 = 0x19;
-                    } else if (mn_IsFighterUnlocked(*ptr3) != new_var) {
-                        row2--;
-                        if (row2 >= new_var) {
-                            goto dn_f_outer;
-                        }
-                    } else {
-                        goto dn_f_inner;
-                    }
-                }
+                col_result4 = mnDiagram_GetVisibleFighterFromPointer(
+                    sorted, nav_ptr, cur, 0xA);
 
                 if (col_result4 != 0x19) {
                     sfxMove();
@@ -1598,6 +1639,7 @@ void mnDiagram_InputProc(HSD_GObj* gobj)
                 }
             }
         } else if (input & 8) {
+            u8* nav_ptr;
             row6 = mn_804A04F0.hovered_selection >> 8;
             if ((row6 < 6) && (count2 > (row6 + 1))) {
                 sfxMove();
@@ -1607,30 +1649,10 @@ void mnDiagram_InputProc(HSD_GObj* gobj)
             }
             if (count2 > 7) {
                 cur = data->fighter_cursor_pos >> 8;
-                ptr = sorted + cur;
+                nav_ptr = sorted + cur;
                 found = mnDiagram_FindNextFighter(sorted, cur);
-                row2 = 7;
-            rt_f_outer:
-                if (row2 == new_var) {
-                    row_result4 = sorted[cur];
-                } else {
-                    ptr3 = ptr;
-                rt_f_inner:
-                    cur++;
-
-                    ptr3++;
-                    ptr++;
-                    if (cur >= 0x19) {
-                        row_result4 = 0x19;
-                    } else if (mn_IsFighterUnlocked(*ptr3) != new_var) {
-                        row2--;
-                        if (row2 >= new_var) {
-                            goto rt_f_outer;
-                        }
-                    } else {
-                        goto rt_f_inner;
-                    }
-                }
+                row_result4 = mnDiagram_GetVisibleFighterFromPointer(
+                    sorted, nav_ptr, cur, 7);
 
                 if (row_result4 != 0x19) {
                     sfxMove();
@@ -2649,125 +2671,136 @@ HSD_JObj* mnDiagram_CreateFighterIcon(int idx, int arg1)
     return temp_r3;
 }
 
+static inline HSD_JObj*
+mnDiagram_LoadHeaderIcon(void** joint_data, int fighter_id, HSD_JObj** child)
+{
+    HSD_JObj* jobj = HSD_JObjLoadJoint(joint_data[0]);
+    HSD_JObjAddAnimAll(jobj, joint_data[1], joint_data[2], joint_data[3]);
+    HSD_JObjReqAnimAll(jobj, 0.0f);
+    HSD_JObjAnimAll(jobj);
+    lb_80011E24(jobj, child, 2, -1);
+    HSD_JObjReqAnimAll(*child, (f32) (fighter_id & 0xFF));
+    HSD_JObjAnimAll(*child);
+    return jobj;
+}
+
 void mnDiagram_DrawFighterHeaders(void* arg0, int arg1, int arg2)
 {
-    int selkind;
-    s32 count;
-    u8* pr;
-    void** joint_data;
-    int remr;
-    HSD_JObj* jobj;
-    Diagram* data = GET_DIAGRAM(arg0);
-    int fighter_id;
-    u8* p2;
-    u8 stack_obj[8];
-    HSD_JObj* sp_jobj;
-    u8 stack_obj2[4];
-    HSD_JObj* jobj2;
-    HSD_JObj* sp_jobj2;
-    u8 stack_obj3[12];
-    int idx;
-    int remaining;
-    u8* p;
+    HSD_JObj* col_ref;
+    HSD_JObj* row_ref;
+    u8* col_cursor;
     u8* sorted;
+    u8* col_next;
+    u8* row_next;
+    int row_fighter;
+    s32 unlocked_count;
+    void** joint_data;
+    u8* row_cursor;
+    int row_idx;
+    int row_remaining;
+    Diagram* data = GET_DIAGRAM(arg0);
+    int col_fighter;
+    HSD_JObj* col_jobj;
+    HSD_JObj* row_jobj;
+    int col_idx;
+    int col_remaining;
     mnDiagram_Assets* assets = (mnDiagram_Assets*) &mnDiagram_804A0750;
-    u8* pr2;
     f32 x_spacing;
     f32 y_spacing;
-    int fighter_kind;
     int i;
-
-    (void) &stack_obj;
-    (void) &stack_obj2;
-    (void) &stack_obj3;
+    // Preserve the original gap before the integer-to-float conversion slot.
+    PAD_STACK(8);
 
     // Column headers (fighter icons)
     for (i = 0; i < 7; i++) {
         sorted = mnDiagram_804A0750.sorted_fighters;
         joint_data = assets->FaceB;
-        count = mnDiagram_CountUnlockedFightersForHeaders();
-        if (count > i) {
-            remaining = i;
-            idx = arg2;
-            p = sorted + idx;
-            while (remaining >= 0) {
-                if (remaining == 0) {
-                    fighter_id = sorted[idx];
+        unlocked_count = mnDiagram_CountUnlockedFightersForHeaders();
+        if (unlocked_count > i) {
+            HSD_JObj* child;
+            col_remaining = i;
+            col_idx = arg2;
+            col_cursor = sorted + col_idx;
+            while (col_remaining >= 0) {
+                if (col_remaining == 0) {
+                    col_fighter = sorted[col_idx];
                     goto col_found;
                 }
-                p2 = p;
+                col_next = col_cursor;
             col_inner:
-                idx++;
-                p2++;
-                p++;
-                if (idx >= 0x19) {
-                    fighter_id = 0x19;
+                col_idx++;
+                col_next++;
+                col_cursor++;
+                if (col_idx >= SELKIND_COUNT) {
+                    col_fighter = SELKIND_COUNT;
                     goto col_found;
                 }
-                if (mn_IsFighterUnlocked(*p2) == 0) {
+                if (mn_IsFighterUnlocked(*col_next) == 0) {
                     goto col_inner;
                 }
-                remaining--;
+                col_remaining--;
             }
         col_found:
-            jobj = HSD_JObjLoadJoint(joint_data[0]);
-            HSD_JObjAddAnimAll(jobj, joint_data[1], joint_data[2],
-                               joint_data[3]);
-            HSD_JObjReqAnimAll(jobj, 0.0f);
-            HSD_JObjAnimAll(jobj);
-            lb_80011E24(jobj, &sp_jobj, 2, -1);
-            HSD_JObjReqAnimAll(sp_jobj, (f32) (fighter_id & 0xFF));
-            HSD_JObjAnimAll(sp_jobj);
-            jobj2 = jobj;
-            x_spacing = HSD_JObjGetTranslationX(data->jobjs[8]) -
-                        HSD_JObjGetTranslationX(jobj = data->jobjs[7]);
-            HSD_JObjSetTranslateX(jobj2, x_spacing * i);
-            HSD_JObjAddChild(data->jobjs[7], jobj2);
+            col_jobj =
+                mnDiagram_LoadHeaderIcon(joint_data, col_fighter, &child);
+            {
+                f32 reference_x =
+                    HSD_JObjGetTranslationX(col_ref = data->jobjs[7]);
+                x_spacing = HSD_JObjGetTranslationX(col_ref = data->jobjs[8]) -
+                            reference_x;
+            }
+            HSD_JObjSetTranslateX(col_jobj, x_spacing * i);
+            HSD_JObjAddChild(data->jobjs[7], col_jobj);
         }
     }
 
     // Row headers (fighter icons)
     joint_data = assets->FaceB;
-    for (i = 0; i < 0xA; i++) {
+    for (i = 0; i < 10; i++) {
         sorted = mnDiagram_804A0750.sorted_fighters;
-        count = mnDiagram_CountUnlockedFightersForHeaders();
-        if (count > i) {
-            remr = i;
-            idx = arg1;
-            pr = sorted + idx;
-            while (remr >= 0) {
-                if (remr == 0) {
-                    selkind = sorted[idx];
+        unlocked_count = mnDiagram_CountUnlockedFightersForHeaders();
+        if (unlocked_count > i) {
+            HSD_JObj* row_child;
+            row_remaining = i;
+            row_idx = arg1;
+            row_cursor = sorted + row_idx;
+            while (row_remaining >= 0) {
+                if (row_remaining == 0) {
+                    row_fighter = sorted[row_idx];
                     goto row_found;
                 }
-                pr2 = pr;
+                row_next = row_cursor;
             row_inner:
-                idx++;
-                pr2++;
-                pr++;
-                if (idx >= 0x19) {
-                    selkind = SELKIND_COUNT;
+                row_idx++;
+                row_next++;
+                row_cursor++;
+                if (row_idx >= SELKIND_COUNT) {
+                    row_fighter = SELKIND_COUNT;
                     goto row_found;
                 }
-                if (mn_IsFighterUnlocked(*pr2) == 0) {
+                if (mn_IsFighterUnlocked(*row_next) == 0) {
                     goto row_inner;
                 }
-                remr--;
+                row_remaining--;
             }
         row_found:
-            jobj = HSD_JObjLoadJoint(joint_data[0]);
-            HSD_JObjAddAnimAll(jobj, joint_data[1], joint_data[2],
+            row_jobj = HSD_JObjLoadJoint(joint_data[0]);
+            HSD_JObjAddAnimAll(row_jobj, joint_data[1], joint_data[2],
                                joint_data[3]);
-            HSD_JObjReqAnimAll(jobj, 0.0f);
-            HSD_JObjAnimAll(jobj);
-            lb_80011E24(jobj, &sp_jobj2, 2, -1);
-            fighter_kind = selkind & 0xFF;
-            HSD_JObjReqAnimAll(sp_jobj2, (f32) fighter_kind);
-            HSD_JObjAnimAll(sp_jobj2);
-            y_spacing = HSD_JObjGetTranslationY(data->jobjs[10]) -
-                        HSD_JObjGetTranslationY(jobj2 = data->jobjs[9]);
-            HSD_JObjSetTranslateY(jobj, y_spacing * i);
-            HSD_JObjAddChild(data->jobjs[9], jobj);
+            HSD_JObjReqAnimAll(row_jobj, 0.0f);
+            HSD_JObjAnimAll(row_jobj);
+            lb_80011E24(row_jobj, &row_child, 2, -1);
+            HSD_JObjReqAnimAll(row_child, (f32) (row_fighter & 0xFF));
+            HSD_JObjAnimAll(row_child);
+            {
+                f32 reference_y =
+                    HSD_JObjGetTranslationY(row_ref = data->jobjs[9]);
+                y_spacing =
+                    HSD_JObjGetTranslationY(row_ref = data->jobjs[10]) -
+                    reference_y;
+            }
+            HSD_JObjSetTranslateY(row_jobj, y_spacing * i);
+            HSD_JObjAddChild(data->jobjs[9], row_jobj);
         }
     }
 }

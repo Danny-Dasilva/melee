@@ -1,175 +1,256 @@
 #include "ftdata.h"
 
+#include "fighter.h"
 #include "ft_0877.h"
-#include "ft_459A.h"
-
-#include <platform.h>
-
-#include "ef/efasync.h"
+#include "inlines.h"
+#include "types.h"
 
 #include "forward.h"
 
-#include "ft/fighter.h"
-#include "ft/ft_0852.h"
-#include "ft/inlines.h"
-#include "ft/types.h"
-#include "ftCaptain/ftCa_Init.h"
-#include "ftCaptain/ftCa_SpecialHi.h"
-#include "ftCaptain/ftCa_SpecialLw.h"
-#include "ftCaptain/ftCa_SpecialN.h"
-#include "ftCaptain/ftCa_SpecialS.h"
-#include "ftCLink/ftCl_Init.h"
-#include "ftCrazyHand/ftCh_Init.h"
-#include "ftDonkey/ftDk_Init.h"
-#include "ftDonkey/ftDk_SpecialHi.h"
-#include "ftDonkey/ftDk_SpecialLw.h"
-#include "ftDonkey/ftDk_SpecialN.h"
-#include "ftDonkey/ftDk_SpecialS.h"
-#include "ftDrMario/ftDr_Init.h"
-#include "ftEmblem/ftFe_Init.h"
-#include "ftFalco/ftFc_Init.h"
-#include "ftFox/ftFx_Init.h"
-#include "ftFox/ftFx_SpecialHi.h"
-#include "ftFox/ftFx_SpecialLw.h"
-#include "ftFox/ftFx_SpecialN.h"
-#include "ftFox/ftFx_SpecialS.h"
-#include "ftGameWatch/ftGw_Init.h"
-#include "ftGameWatch/ftGw_SpecialHi.h"
-#include "ftGameWatch/ftGw_SpecialLw.h"
-#include "ftGameWatch/ftGw_SpecialN.h"
-#include "ftGameWatch/ftGw_SpecialS.h"
-#include "ftGanon/ftGn_Init.h"
-#include "ftGigaKoopa/ftGk_Init.h"
-#include "ftKirby/ftkirby.h"
-#include "ftKirby/ftkirbyspecialhi.h"
-#include "ftKoopa/ftKp_Init.h"
-#include "ftKoopa/ftKp_SpecialHi.h"
-#include "ftKoopa/ftKp_SpecialLw.h"
-#include "ftKoopa/ftKp_SpecialN.h"
-#include "ftKoopa/ftKp_SpecialS.h"
-#include "ftLink/ftLk_Init.h"
-#include "ftLink/ftLk_SpecialHi.h"
-#include "ftLink/ftLk_SpecialLw.h"
-#include "ftLink/ftLk_SpecialN.h"
-#include "ftLink/ftLk_SpecialS.h"
-#include "ftLuigi/ftLg_Init.h"
-#include "ftLuigi/ftLg_SpecialHi.h"
-#include "ftLuigi/ftLg_SpecialLw.h"
-#include "ftLuigi/ftLg_SpecialN.h"
-#include "ftLuigi/ftLg_SpecialS.h"
-#include "ftMario/ftMr_Init.h"
-#include "ftMario/ftMr_SpecialHi.h"
-#include "ftMario/ftMr_SpecialLw.h"
-#include "ftMario/ftMr_SpecialN.h"
-#include "ftMario/ftMr_SpecialS.h"
-#include "ftMario/ftMr_Strings.h"
-#include "ftMars/ftMs_Init.h"
-#include "ftMars/ftMs_SpecialHi.h"
-#include "ftMars/ftMs_SpecialLw.h"
-#include "ftMars/ftMs_SpecialN.h"
-#include "ftMars/ftMs_SpecialS.h"
-#include "ftMasterHand/ftMh_Init.h"
-#include "ftMewtwo/ftMt_Init.h"
-#include "ftMewtwo/ftMt_SpecialHi.h"
-#include "ftMewtwo/ftMt_SpecialLw.h"
-#include "ftMewtwo/ftMt_SpecialN.h"
-#include "ftMewtwo/ftMt_SpecialS.h"
-#include "ftNana/ftNn_Init.h"
-#include "ftNess/ftNs_Init.h"
-#include "ftNess/ftNs_SpecialHi.h"
-#include "ftNess/ftNs_SpecialLw.h"
-#include "ftNess/ftNs_SpecialN.h"
-#include "ftNess/ftNs_SpecialS.h"
-#include "ftPeach/ftPe_Init.h"
-#include "ftPeach/ftPe_SpecialHi.h"
-#include "ftPeach/ftPe_SpecialLw.h"
-#include "ftPeach/ftPe_SpecialN.h"
-#include "ftPeach/ftPe_SpecialS.h"
-#include "ftPichu/ftPc_Init.h"
-#include "ftPikachu/ftPk_Init.h"
-#include "ftPikachu/ftPk_SpecialHi.h"
-#include "ftPikachu/ftPk_SpecialLw.h"
-#include "ftPikachu/ftPk_SpecialN.h"
-#include "ftPikachu/ftPk_SpecialS.h"
-#include "ftPopo/ftPp_Init.h"
-#include "ftPopo/ftPp_SpecialHi.h"
-#include "ftPopo/ftPp_SpecialLw.h"
-#include "ftPopo/ftPp_SpecialN.h"
-#include "ftPopo/ftPp_SpecialS.h"
-#include "ftPurin/ftPr_Init.h"
-#include "ftPurin/ftPr_SpecialHi.h"
-#include "ftPurin/ftPr_SpecialLw.h"
-#include "ftPurin/ftPr_SpecialN.h"
-#include "ftPurin/ftPr_SpecialS.h"
-#include "ftSamus/ftSs_Init.h"
-#include "ftSamus/ftSs_SpecialHi.h"
-#include "ftSamus/ftSs_SpecialLw_1.h"
-#include "ftSamus/ftSs_SpecialN.h"
-#include "ftSamus/ftSs_SpecialS.h"
-#include "ftSandbag/ftSb_Init.h"
-#include "ftSeak/ftSk_Init.h"
-#include "ftSeak/ftSk_SpecialHi.h"
-#include "ftSeak/ftSk_SpecialLw.h"
-#include "ftSeak/ftSk_SpecialN.h"
-#include "ftSeak/ftSk_SpecialS.h"
-#include "ftYoshi/ftyoshi.h"
-#include "ftYoshi/ftYs_Guard.h"
-#include "ftYoshi/ftYs_SpecialHi.h"
-#include "ftYoshi/ftYs_SpecialN.h"
-#include "ftYoshi/ftYs_SpecialS.h"
-#include "ftZakoBoy/ftBo_Init.h"
-#include "ftZakoGirl/ftGl_Init.h"
-#include "ftZelda/ftZd_Init.h"
-#include "ftZelda/ftZd_SpecialHi.h"
-#include "ftZelda/ftZd_SpecialLw.h"
-#include "ftZelda/ftZd_SpecialN.h"
-#include "ftZelda/ftZd_SpecialS.h"
-#include "lb/lbarchive.h"
-#include "lb/lbarq.h"
-#include "lb/lbdvd.h"
-#include "lb/lbfile.h"
-#include "pl/player.h"
+#include "kinds/ftCaptain/ftcaptain.h"
+#include "kinds/ftCaptain/ftcaptainspecialhi.h"
+#include "kinds/ftCaptain/ftcaptainspeciallw.h"
+#include "kinds/ftCaptain/ftcaptainspecialn.h"
+#include "kinds/ftCaptain/ftcaptainspecials.h"
+#include "kinds/ftCLink/ftclink.h"
+#include "kinds/ftCrazyHand/ftcrazyhand.h"
+#include "kinds/ftDonkey/ftdonkey.h"
+#include "kinds/ftDonkey/ftdonkeyspecialhi.h"
+#include "kinds/ftDonkey/ftdonkeyspeciallw.h"
+#include "kinds/ftDonkey/ftdonkeyspecialn.h"
+#include "kinds/ftDonkey/ftdonkeyspecials.h"
+#include "kinds/ftDrMario/ftdrmario.h"
+#include "kinds/ftEmblem/ftemblem.h"
+#include "kinds/ftFalco/ftfalco.h"
+#include "kinds/ftFox/ftfox.h"
+#include "kinds/ftFox/ftfoxspecialhi.h"
+#include "kinds/ftFox/ftfoxspeciallw.h"
+#include "kinds/ftFox/ftfoxspecialn.h"
+#include "kinds/ftFox/ftfoxspecials.h"
+#include "kinds/ftGameWatch/ftgamewatch.h"
+#include "kinds/ftGameWatch/ftgamewatchspecialhi.h"
+#include "kinds/ftGameWatch/ftgamewatchspeciallw.h"
+#include "kinds/ftGameWatch/ftgamewatchspecialn.h"
+#include "kinds/ftGameWatch/ftgamewatchspecials.h"
+#include "kinds/ftGanon/ftganon.h"
+#include "kinds/ftGigaKoopa/ftgkoopa.h"
+#include "kinds/ftKirby/ftkirby.h"
+#include "kinds/ftKirby/ftkirbyspecialhi.h"
+#include "kinds/ftKoopa/ftkoopa.h"
+#include "kinds/ftKoopa/ftkoopaspecialhi.h"
+#include "kinds/ftKoopa/ftkoopaspeciallw.h"
+#include "kinds/ftKoopa/ftkoopaspecialn.h"
+#include "kinds/ftKoopa/ftkoopaspecials.h"
+#include "kinds/ftLink/ftlink.h"
+#include "kinds/ftLink/ftlinkspecialhi.h"
+#include "kinds/ftLink/ftlinkspeciallw.h"
+#include "kinds/ftLink/ftlinkspecialn.h"
+#include "kinds/ftLink/ftlinkspecials.h"
+#include "kinds/ftLuigi/ftluigi.h"
+#include "kinds/ftLuigi/ftluigispecialhi.h"
+#include "kinds/ftLuigi/ftluigispeciallw.h"
+#include "kinds/ftLuigi/ftluigispecialn.h"
+#include "kinds/ftLuigi/ftluigispecials.h"
+#include "kinds/ftMario/ftmario.h"
+#include "kinds/ftMario/ftmariospecialhi.h"
+#include "kinds/ftMario/ftmariospeciallw.h"
+#include "kinds/ftMario/ftmariospecialn.h"
+#include "kinds/ftMario/ftmariospecials.h"
+#include "kinds/ftMario/ftmariostrings.h"
+#include "kinds/ftMars/ftmars.h"
+#include "kinds/ftMars/ftmarsspecialhi.h"
+#include "kinds/ftMars/ftmarsspeciallw.h"
+#include "kinds/ftMars/ftmarsspecialn.h"
+#include "kinds/ftMars/ftmarsspecials.h"
+#include "kinds/ftMasterHand/ftmasterhand.h"
+#include "kinds/ftMewtwo/ftmewtwo.h"
+#include "kinds/ftMewtwo/ftmewtwospecialhi.h"
+#include "kinds/ftMewtwo/ftmewtwospeciallw.h"
+#include "kinds/ftMewtwo/ftmewtwospecialn.h"
+#include "kinds/ftMewtwo/ftmewtwospecials.h"
+#include "kinds/ftNana/ftnana.h"
+#include "kinds/ftNess/ftness.h"
+#include "kinds/ftNess/ftnessspecialhi.h"
+#include "kinds/ftNess/ftnessspeciallw.h"
+#include "kinds/ftNess/ftnessspecialn.h"
+#include "kinds/ftNess/ftnessspecials.h"
+#include "kinds/ftPeach/ftpeach.h"
+#include "kinds/ftPeach/ftpeachspecialhi.h"
+#include "kinds/ftPeach/ftpeachspeciallw.h"
+#include "kinds/ftPeach/ftpeachspecialn.h"
+#include "kinds/ftPeach/ftpeachspecials.h"
+#include "kinds/ftPichu/ftpichu.h"
+#include "kinds/ftPikachu/ftpikachu.h"
+#include "kinds/ftPikachu/ftpikachuspecialhi.h"
+#include "kinds/ftPikachu/ftpikachuspeciallw.h"
+#include "kinds/ftPikachu/ftpikachuspecialn.h"
+#include "kinds/ftPikachu/ftpikachuspecials.h"
+#include "kinds/ftPopo/ftpopo.h"
+#include "kinds/ftPopo/ftpopospecialhi.h"
+#include "kinds/ftPopo/ftpopospeciallw.h"
+#include "kinds/ftPopo/ftpopospecialn.h"
+#include "kinds/ftPopo/ftpopospecials.h"
+#include "kinds/ftPurin/ftpurin.h"
+#include "kinds/ftPurin/ftpurinspecialhi.h"
+#include "kinds/ftPurin/ftpurinspeciallw.h"
+#include "kinds/ftPurin/ftpurinspecialn.h"
+#include "kinds/ftPurin/ftpurinspecials.h"
+#include "kinds/ftSamus/ftsamus.h"
+#include "kinds/ftSamus/ftsamusspecialhi.h"
+#include "kinds/ftSamus/ftsamusspeciallw1.h"
+#include "kinds/ftSamus/ftsamusspecialn.h"
+#include "kinds/ftSamus/ftsamusspecials.h"
+#include "kinds/ftSandbag/ftsandbag.h"
+#include "kinds/ftSeak/ftseak.h"
+#include "kinds/ftSeak/ftseakspecialhi.h"
+#include "kinds/ftSeak/ftseakspeciallw.h"
+#include "kinds/ftSeak/ftseakspecialn.h"
+#include "kinds/ftSeak/ftseakspecials.h"
+#include "kinds/ftYoshi/ftyoshi.h"
+#include "kinds/ftYoshi/ftyoshiguard.h"
+#include "kinds/ftYoshi/ftyoshispecialhi.h"
+#include "kinds/ftYoshi/ftyoshispecialn.h"
+#include "kinds/ftYoshi/ftyoshispecials.h"
+#include "kinds/ftZakoBoy/ftboy.h"
+#include "kinds/ftZakoGirl/ftgirl.h"
+#include "kinds/ftZelda/ftzelda.h"
+#include "kinds/ftZelda/ftzeldaspecialhi.h"
+#include "kinds/ftZelda/ftzeldaspeciallw.h"
+#include "kinds/ftZelda/ftzeldaspecialn.h"
+#include "kinds/ftZelda/ftzeldaspecials.h"
 
-#include <baselib/forward.h>
+#include <sysdolphin/baselib/forward.h>
 
 #include <string.h>
-#include <baselib/debug.h>
-#include <baselib/objalloc.h>
+#include <sysdolphin/baselib/debug.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <sysdolphin/baselib/objalloc.h>
+#include <melee/ef/efasync.h>
+#include <melee/lb/lbarchive.h>
+#include <melee/lb/lbarq.h>
+#include <melee/lb/lbdvd.h>
+#include <melee/lb/lbfile.h>
+#include <melee/pl/player.h>
+#include <Runtime/platform.h>
+
+typedef struct ft_8045993C_t {
+    /* +0 */ u32 pad_x0;
+    /* +4 */ u8 pad_x4[0x2];
+    /* +6:0 */ u16 x6_b0 : 1;
+    /* +6:1-2 */ u16 x6_b1_b2 : 2;
+} ft_8045993C_t;
+
+/* 4598B8 */ ftData* gFtDataList[FTKIND_MAX];
+/* 45993C */ ft_8045993C_t ft_8045993C[6];
+/* 45996C */ int ft_8045996C[FTKIND_MAX];
+
+/// @todo All one struct maybe?
+#ifdef MUST_MATCH
+static void order_bss(void)
+{
+    (void) gFtDataList;
+    (void) ft_8045993C;
+    (void) ft_8045996C;
+}
+#endif
+
+void ft_8008521C(HSD_GObj* gobj)
+{
+    Fighter* fp = GET_FIGHTER(gobj);
+    HSD_JObj* jobj = GET_JOBJ(gobj);
+    Vec3 pos;
+
+    HSD_JObjGetTranslation(jobj, &pos);
+    fp->self_vel.x = pos.x - fp->cur_pos.x;
+    fp->self_vel.y = pos.y - fp->cur_pos.y;
+    fp->self_vel.z = pos.z - fp->cur_pos.z;
+}
+
+static inline void ft_800852B0_Reset_ft_8045993C(ftData** list, int i)
+{
+    /// @todo Bitfields seem off
+    ((ft_8045993C_t*) &list[FTKIND_MAX])[i].pad_x0 = 0;
+    ((ft_8045993C_t*) &list[FTKIND_MAX])[i].x6_b0 = 0;
+    ((ft_8045993C_t*) &list[FTKIND_MAX])[i].x6_b1_b2 = 0;
+}
+
+void ft_800852B0(void)
+{
+    ftData** list;
+    ftData_UnkCountStruct* unk0 =
+        (ftData_UnkCountStruct*) &CostumeListsForeachCharacter[FTKIND_MAX];
+    ftData_UnkCountStruct* pairs =
+        (ftData_UnkCountStruct*) ((u8*) CostumeListsForeachCharacter + 5940);
+    int i;
+    int new_var = 0;
+
+    for (i = 0; i < FTKIND_MAX; ++i) {
+        int costume_idx = new_var;
+        list = gFtDataList;
+        list[i] = NULL;
+        for (costume_idx = new_var;
+             costume_idx < (s32) CostumeListsForeachCharacter[i].numCostumes;
+             ++costume_idx)
+        {
+            CostumeListsForeachCharacter[i].costume_list[costume_idx].joint =
+                NULL;
+            CostumeListsForeachCharacter[i].costume_list[costume_idx].pad_x8 =
+                0;
+        }
+        unk0[i].data = NULL;
+        pairs[i].data = NULL;
+    }
+    ft_800852B0_Reset_ft_8045993C(list, new_var);
+    ft_800852B0_Reset_ft_8045993C(list, 1);
+    ft_800852B0_Reset_ft_8045993C(list, 2);
+    ft_800852B0_Reset_ft_8045993C(list, 3);
+    ft_800852B0_Reset_ft_8045993C(list, 4);
+    ft_800852B0_Reset_ft_8045993C(list, 5);
+}
+
+void ft_8008549C(void)
+{
+    int i;
+    for (i = 0; i < FTKIND_MAX; i++) {
+        ft_8045996C[i] = 0;
+    }
+}
 
 /* 3C0EC0 */ struct UnkCostumeList CostumeListsForeachCharacter[FTKIND_MAX] = {
-    { &lbl_804599F0, 5 },       // Mario
-    { &ft_80459B28, 4 },        // Fox
-    { &ft_80459A98, 6 },        // Captain
-    { &ft_80459CA0, 5 },        // Donkey
-    { &ft_80459C10, 6 },        // Kirby
-    { &ft_8045A090, 4 },        // Koopa
-    { &ftLk_Init_803C82EC, 5 }, // Link
-    { &ft_80459D18, 5 },        // Seak
-    { &ft_80459D90, 4 },        // Ness
-    { &ft_80459DF0, 5 },        // Peach
-    { &ft_80459E68, 4 },        // Popo
-    { &ft_80459EC8, 4 },        // Nana
-    { &ft_80459F28, 4 },        // Pikachu
-    { &ft_80459F88, 5 },        // Samus
-    { &ft_8045A000, 6 },        // Yoshi
-    { &ft_8045A1F8, 5 },        // Purin
-    { &ft_8045A2D0, 4 },        // Mewtwo
-    { &ft_8045A270, 4 },        // Luigi
-    { &ft_8045A0F0, 5 },        // Mars
-    { &ft_8045A168, 5 },        // Zelda
-    { &ft_8045A330, 5 },        // CLink
-    { &ft_8045A3A8, 5 },        // DrMario
-    { &ft_8045A420, 4 },        // Falco
-    { &ft_8045A480, 4 },        // Pichu
-    { &ft_8045A4E0, 4 },        // GameWatch
-    { &ft_8045A540, 5 },        // Ganon
-    { &ft_8045A5B8, 5 },        // Emblem
-    { &ft_8045A690, 1 },        // MasterH
-    { &ft_8045A6A8, 1 },        // CrezyH
-    { &ft_8045A630, 1 },        // Boy
-    { &ft_8045A648, 1 },        // Girl
-    { &ft_8045A660, 1 },        // GKoops
-    { &ft_8045A678, 1 }         // Sandbag
+    { ftMr_CostumeList, ARRAY_SIZE(ftMr_CostumeList) },
+    { ftFx_CostumeList, ARRAY_SIZE(ftFx_CostumeList) },
+    { ftCa_CostumeList, ARRAY_SIZE(ftCa_CostumeList) },
+    { ftDk_CostumeList, ARRAY_SIZE(ftDk_CostumeList) },
+    { ftKb_CostumeList, ARRAY_SIZE(ftKb_CostumeList) },
+    { ftKp_CostumeList, ARRAY_SIZE(ftKp_CostumeList) },
+    { ftLk_CostumeList, ARRAY_SIZE(ftLk_CostumeList) },
+    { ftSk_CostumeList, ARRAY_SIZE(ftSk_CostumeList) },
+    { ftNs_CostumeList, ARRAY_SIZE(ftNs_CostumeList) },
+    { ftPe_CostumeList, ARRAY_SIZE(ftPe_CostumeList) },
+    { ftPp_CostumeList, ARRAY_SIZE(ftPp_CostumeList) },
+    { ftNn_CostumeList, FTNANA_COSTUME_COUNT },
+    { ftPk_CostumeList, ARRAY_SIZE(ftPk_CostumeList) },
+    { ftSs_CostumeList, ARRAY_SIZE(ftSs_CostumeList) },
+    { ftYs_CostumeList, ARRAY_SIZE(ftYs_CostumeList) },
+    { ftPr_CostumeList, ARRAY_SIZE(ftPr_CostumeList) },
+    { ftMt_CostumeList, ARRAY_SIZE(ftMt_CostumeList) },
+    { ftLg_CostumeList, ARRAY_SIZE(ftLg_CostumeList) },
+    { ftMs_CostumeList, ARRAY_SIZE(ftMs_CostumeList) },
+    { ftZd_CostumeList, ARRAY_SIZE(ftZd_CostumeList) },
+    { ftCl_CostumeList, ARRAY_SIZE(ftCl_CostumeList) },
+    { ftDr_CostumeList, ARRAY_SIZE(ftDr_CostumeList) },
+    { ftFc_CostumeList, ARRAY_SIZE(ftFc_CostumeList) },
+    { ftPc_CostumeList, ARRAY_SIZE(ftPc_CostumeList) },
+    { ftGw_CostumeList, ARRAY_SIZE(ftGw_CostumeList) },
+    { ftGn_CostumeList, ARRAY_SIZE(ftGn_CostumeList) },
+    { ftFe_CostumeList, ARRAY_SIZE(ftFe_CostumeList) },
+    { ftMh_CostumeList, ARRAY_SIZE(ftMh_CostumeList) },
+    { ftCh_CostumeList, ARRAY_SIZE(ftCh_CostumeList) },
+    { ftBo_CostumeList, ARRAY_SIZE(ftBo_CostumeList) },
+    { ftGl_CostumeList, ARRAY_SIZE(ftGl_CostumeList) },
+    { ftGk_CostumeList, ARRAY_SIZE(ftGk_CostumeList) },
+    { ftSb_CostumeList, ARRAY_SIZE(ftSb_CostumeList) }
 };
 
 ftData_UnkCountStruct ftData_Table_Unk0[FTKIND_MAX] = {

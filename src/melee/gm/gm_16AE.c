@@ -3,17 +3,16 @@
 #include "gm_16AE.static.h"
 
 #include "gm_1884.h"
+#include "gm_18A1.h"
 #include "gm_unsplit.h"
 #include "gmmain_lib.h"
+#include "gmmultiman.h"
+#include "gmpause.h"
 
-#include "dolphin/pad.h"
-
-#include "gm/forward.h"
-
-#include "it/itspawn.h"
-#include "lb/lb_00F9.h"
+#include "forward.h"
 
 #include <string.h>
+#include <dolphin/pad.h>
 #include <sysdolphin/baselib/controller.h>
 #include <sysdolphin/baselib/gobjproc.h>
 #include <melee/cm/camera.h>
@@ -22,8 +21,6 @@
 #include <melee/ef/eflib.h>
 #include <melee/ft/ftdevice.h>
 #include <melee/ft/ftlib.h>
-#include <melee/gm/gmmultiman.h>
-#include <melee/gm/gmpause.h>
 #include <melee/gr/ground.h>
 #include <melee/gr/grpstadium.h>
 #include <melee/gr/stage.h>
@@ -35,7 +32,9 @@
 #include <melee/if/ifstock.h>
 #include <melee/if/iftime.h>
 #include <melee/it/item.h>
+#include <melee/it/itspawn.h>
 #include <melee/lb/lb_00B0.h>
+#include <melee/lb/lb_00F9.h>
 #include <melee/lb/lb_0195.h>
 #include <melee/lb/lb_0219.h>
 #include <melee/lb/lbaudio_ax.h>
@@ -265,7 +264,7 @@ void gm_SetGameSpeed(float speed)
 
 void gm_ResetGameSpeed(void)
 {
-    lb_80019880(OSSecondsToTicks(1 / 60.0F / lbl_8046B6A0.x24C8.x34));
+    lb_80019880(OSSecondsToTicks(1 / 60.0F / lbl_8046B6A0.x24C8.game_speed));
 }
 
 void gm_8016B328(void)
@@ -293,7 +292,7 @@ void gm_8016B378(s8 arg0)
     gm_16AE_GetUnkData_0()->unk_18 = arg0;
 }
 
-void fn_8016B388(int arg0, s16 arg1)
+void fn_8016B388(int arg0, int arg1)
 {
     gm_16AE_GetUnkData_0()->FighterMatchInfo[arg0].x6 = arg1;
 }
@@ -1051,7 +1050,7 @@ void fn_8016C7F0(void)
         if (gm_GetCurrentGameMode() == GM_TARGET_TEST) {
             var_r29_2 = gm_CKindToSelKind(*temp_r29_2);
         } else {
-            var_r29_2 = gm_CKindToSelKind(temp_r30->x0.ckind);
+            var_r29_2 = gm_CKindToSelKind(temp_r30->x0.x0.ckind);
         }
         temp_r30_2 = gmMainLib_8015D438(var_r29_2);
         gmMainLib_8015D450(var_r29_2);
@@ -1596,7 +1595,7 @@ void fn_8016D8AC(int arg0, struct PlayerInitData* arg1)
         Player_SetFlagsBit3(arg0, 1);
         Player_SetUnk4C(arg0, tmp->unk_A);
     }
-    Player_SetPlayerAndEntityCpuType(arg0, arg1->xE);
+    Player_SetPlayerAndEntityCpuType(arg0, arg1->cpu_kind);
     Player_SetPlayerAndEntityCpuLevel(arg0, arg1->cpu_level);
     if (arg1->x10 != 0) {
         Player_SetHUDDamage(arg0, arg1->x10);
@@ -1628,8 +1627,8 @@ void fn_8016D8AC(int arg0, struct PlayerInitData* arg1)
     } else {
         Player_SetFlagsBit5(arg0, false);
     }
-    tmp->FighterMatchInfo[arg0].x4_b2 = arg1->xC_b4;
-    if (arg1->xC_b4) {
+    tmp->FighterMatchInfo[arg0].x4_b2 = arg1->vs_invisible;
+    if (arg1->vs_invisible) {
         Player_SetFlagsBit6(arg0, 1);
         Player_SetFlagsBit7(arg0, 0);
     } else {
@@ -1984,7 +1983,7 @@ void fn_8016E730(StartMeleeData* arg0)
     gm_801A4B08(gm_AnyControllerPressedStart, gm_AnyControllerPressedZ);
     gm_801A4B40(db_RunEveryFrame);
     gm_801A4B50(1);
-    lb_80019880(OSSecondsToTicks(1.0F / 60 / arg0->rules.x34));
+    lb_80019880(OSSecondsToTicks(1.0F / 60 / arg0->rules.game_speed));
     Camera_80028B9C(0x46);
     Camera_80030688();
     fn_8016DCC0(arg0);

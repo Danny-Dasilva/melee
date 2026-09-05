@@ -1,34 +1,28 @@
+#include "gm_1601.h"
+#include "gm_16F1.h"
 #include "gm_unsplit.h"
 #include "gmevent.h"
+#include "gmmain_lib.h"
+#include "gmtitlemode.h"
+#include "types.h"
 
-#include "ft/forward.h"
-
-#include "gm/gmtitlemode.h"
-#include "gm/types.h"
-#include "melee/db/db.h"
-#include "melee/gm/gm_1601.h"
-#include "melee/gm/gm_16F1.h"
-#include "melee/gm/gm_unsplit.h"
-#include "melee/gm/gmmain_lib.h"
-#include "melee/gm/types.h"
-#include "melee/lb/lbaudio_ax.h"
-#include "melee/lb/lbdvd.h"
-#include "melee/lb/lbmthp.h"
-#include "melee/lb/types.h"
-#include "melee/mn/types.h"
-
-#include "melee/pl/forward.h"
-
-#include "melee/vi/vi0102.h"
-#include "melee/vi/vi0401.h"
-#include "melee/vi/vi0501.h"
-#include "melee/vi/vi0502.h"
-#include "melee/vi/vi1101.h"
-#include "melee/vi/vi1201v1.h"
-#include "melee/vi/vi1201v2.h"
-#include "vi/vi0102.h"
+#include <melee/ft/forward.h>
+#include <melee/pl/forward.h>
 
 #include <sysdolphin/baselib/random.h>
+#include <melee/db/db.h>
+#include <melee/lb/lbaudio_ax.h>
+#include <melee/lb/lbdvd.h>
+#include <melee/lb/lbmthp.h>
+#include <melee/lb/types.h>
+#include <melee/mn/types.h>
+#include <melee/vi/vi0102.h>
+#include <melee/vi/vi0401.h>
+#include <melee/vi/vi0501.h>
+#include <melee/vi/vi0502.h>
+#include <melee/vi/vi1101.h>
+#include <melee/vi/vi1201v1.h>
+#include <melee/vi/vi1201v2.h>
 
 struct gm_random_history {
     u8 pad0[2];
@@ -472,7 +466,7 @@ void onEnterVs(GameModeState* arg0)
     VsModeData* temp_r30;
     int i;
 
-    temp_r30 = &gmMainLib_804D3EE0->unk_1710;
+    temp_r30 = &gmMainLib_804D3EE0->modes.unk_1710;
     md = gm_GetGameModeStateEnterData(arg0);
     gm_80167BC8(temp_r30);
     gm_LoadRumbleEnabled(md);
@@ -488,9 +482,9 @@ void onEnterVs(GameModeState* arg0)
     md->rules.disable_pausing = true;
     md->rules.x7 = 0;
     md->rules.x44 = gm_80183218;
-    md->rules.x34 = gm_804DAC88;
+    md->rules.game_speed = gm_804DAC88;
     md->rules.stkind = (u16) gm_801BF694();
-    gm_80167A14(md->players);
+    gm_SetupAllPlayerDefaults(md->players);
 
     for (i = 0; i < 4; i++) {
         CharacterKind kind = gm_801BF648(i);
@@ -498,7 +492,7 @@ void onEnterVs(GameModeState* arg0)
         md->players[i].color = gm_801BF670(i);
         md->players[i].slot_type = Gm_PKind_Cpu;
         md->players[i].cpu_level = 9;
-        md->players[i].xE = 4;
+        md->players[i].cpu_kind = 4;
         md->players[i].xC_b1 = false;
         if (md->rules.match_kind == 1) {
             md->players[i].stocks = 99;

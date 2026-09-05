@@ -1,44 +1,41 @@
 #include "it_26B1.h"
 
+#include "inlines.h"
 #include "it_2725.h"
+#include "it_3F14.h"
 #include "itanimlist.h"
+#include "itCommonItems.h"
+#include "item.h"
+#include "ithitbox.h"
+#include "itspawn.h"
+#include "types.h"
 
-#include "ft/ftlib.h"
-#include "ft/types.h"
-#include "gm/gm_unsplit.h"
+#include "forward.h"
 
-#include "it/forward.h"
+#include "kinds/itbat.h"
+#include "kinds/itbombhei.h"
+#include "kinds/itbox.h"
+#include "kinds/itfflower.h"
+#include "kinds/itflipper.h"
+#include "kinds/itheart.h"
+#include "kinds/itkusudama.h"
+#include "kinds/itlinkbomb.h"
+#include "kinds/itmarumine.h"
+#include "kinds/itmsbomb.h"
+#include "kinds/itrabbitc.h"
+#include "kinds/itsscope.h"
+#include "kinds/itsword.h"
+#include "kinds/ittomato.h"
 
-#include "it/inlines.h"
-#include "it/it_2725.h"
-#include "it/it_3F14.h"
-#include "it/itanimlist.h"
-#include "it/itCommonItems.h"
-#include "it/item.h"
-#include "it/items/itbat.h"
-#include "it/items/itbombhei.h"
-#include "it/items/itbox.h"
-#include "it/items/itfflower.h"
-#include "it/items/itflipper.h"
-#include "it/items/itheart.h"
-#include "it/items/itkusudama.h"
-#include "it/items/itlinkbomb.h"
-#include "it/items/itmarumine.h"
-#include "it/items/itmsbomb.h"
-#include "it/items/itrabbitc.h"
-#include "it/items/itsscope.h"
-#include "it/items/itsword.h"
-#include "it/items/ittomato.h"
-#include "it/ithitbox.h"
-#include "it/itspawn.h"
-#include "it/types.h"
-#include "lb/lb_00B0.h"
-
-#include <baselib/forward.h>
+#include <sysdolphin/baselib/forward.h>
 
 #include <math.h>
-#include <baselib/gobj.h>
-#include <baselib/jobj.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <melee/ft/ftlib.h>
+#include <melee/ft/types.h>
+#include <melee/gm/gm_unsplit.h>
+#include <melee/lb/lb_00B0.h>
 
 #if MUST_MATCH
 static inline float my_sqrtf(float x)

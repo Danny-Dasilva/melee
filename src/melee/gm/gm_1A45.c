@@ -5,27 +5,26 @@
 #include "gm_1A45.static.h"
 
 #include "gm_unsplit.h"
-
-#include "db/db.h"
-#include "gm/gmmain_lib.h"
-#include "gm/gmscdata.h"
-#include "if/ifcoget.h"
-#include "lb/lb_013B.h"
-#include "lb/lb_0195.h"
-#include "lb/lbaudio_ax.h"
-#include "lb/lbcardgame.h"
-#include "lb/lbheap.h"
+#include "gmmain_lib.h"
+#include "gmscdata.h"
 
 #include <dolphin/os/OSThread.h>
-#include <baselib/class.h>
-#include <baselib/controller.h>
-#include <baselib/gobjproc.h>
-#include <baselib/hsd_3915.h>
-#include <baselib/hsd_392C.h>
-#include <baselib/initialize.h>
-#include <baselib/leak.h>
-#include <baselib/perf.h>
-#include <baselib/sobjlib.h>
+#include <sysdolphin/baselib/class.h>
+#include <sysdolphin/baselib/controller.h>
+#include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/hsd_3924.h>
+#include <sysdolphin/baselib/hsd_392C.h>
+#include <sysdolphin/baselib/initialize.h>
+#include <sysdolphin/baselib/leak.h>
+#include <sysdolphin/baselib/perf.h>
+#include <sysdolphin/baselib/sobjlib.h>
+#include <melee/db/db.h>
+#include <melee/if/ifcoget.h>
+#include <melee/lb/lb_013B.h>
+#include <melee/lb/lb_0195.h>
+#include <melee/lb/lbaudio_ax.h>
+#include <melee/lb/lbcardgame.h>
+#include <melee/lb/lbheap.h>
 
 static u64 gm_803DA888[8] = {
     0, 0x82FFFA, 0, 0x8EFFFA, 0x800FFA, 0x808FFA, 0x800FFA, 0,

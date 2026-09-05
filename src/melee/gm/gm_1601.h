@@ -3,15 +3,13 @@
 
 #include <placeholder.h>
 
-#include "ft/forward.h"
-#include "gm/forward.h"
-#include "mn/forward.h"
-
-#include "mn/types.h"
-
-#include "sc/forward.h"
+#include <melee/ft/forward.h>
+#include <melee/gm/forward.h>
+#include <melee/mn/forward.h>
+#include <melee/sc/forward.h>
 
 #include <dolphin/gx.h>
+#include <melee/mn/types.h>
 
 #define NUM_UNLOCKABLE_CHARACTERS 11
 #define NUM_UNLOCKABLE_STAGES 11
@@ -29,7 +27,7 @@
 /* 160638 */ s8 gm_CKindToUnlockIndex(CharacterKind);
 /* 1606A8 */ u8 gm_GetCKindByUnlockIndex(int);
 /* 160710 */ u8 fn_80160710(int);
-/* 16075C */ int gm_8016075C(SelectableCharacterKind);
+/* 16075C */ StKind gm_GetChallengerStKind(SelectableCharacterKind);
 /* 1607A8 */ u8 fn_801607A8(int);
 /* 1607F4 */ u8 fn_801607F4(int);
 /* 160840 */ u8 fn_80160840(u8);
@@ -155,7 +153,7 @@
 /* 1661E0 */ s32 fn_801661E0(MatchEnd*);
 /* 166378 */ void gm_80166378(struct lbl_8046B6A0_24C_t*);
 /* 166A98 */ s32 gm_80166A98(MatchEnd*, u8, s8, u8, s8, u8, s8, u8, u8, u8);
-/* 166CBC */ u8 fn_80166CBC(MatchEnd*, ssize_t index);
+/* 166CBC */ u32 fn_80166CBC(MatchEnd*, ssize_t index);
 /* 166CCC */ void gm_80166CCC(MatchEnd*, MatchEnd*);
 /* 167140 */ bool gm_MatchHasMultipleWinners(MatchEnd*);
 /* 167194 */ int fn_80167194(MatchEnd*);
@@ -172,9 +170,9 @@
 /* 167858 */ void gm_80167858(int port, int, int, int);
 /* 1678F8 */ void gm_801678F8(int port, int, int);
 /* 16795C */ void gm_SetupPlayerDefaults(struct PlayerInitData*);
-/* 167A14 */ void gm_80167A14(struct PlayerInitData*);
+/* 167A14 */ void gm_SetupAllPlayerDefaults(struct PlayerInitData*);
 /* 167A64 */ void gm_SetupRulesDefaults(struct StartMeleeRules*);
-/* 167B50 */ void gm_80167B50(struct VsModeData*);
+/* 167B50 */ void gm_InitVsMode(struct VsModeData*);
 /* 167BC8 */ void gm_80167BC8(struct VsModeData*);
 /* 167FC4 */ void gm_80167FC4(struct SSSData*);
 /* 1685D4 */ s8 gm_801685D4(u8, u8);

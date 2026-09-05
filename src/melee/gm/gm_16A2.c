@@ -2,14 +2,13 @@
 
 #include "gm_unsplit.h"
 
-#include "gr/ground.h"
-#include "gr/stage.h"
-#include "if/ifnametag.h"
-#include "if/ifstatus.h"
-#include "lb/lb_00B0.h"
-
 #include <stddef.h>
 #include <sysdolphin/baselib/random.h>
+#include <melee/gr/ground.h>
+#include <melee/gr/stage.h>
+#include <melee/if/ifnametag.h>
+#include <melee/if/ifstatus.h>
+#include <melee/lb/lb_00B0.h>
 #include <melee/pl/player.h>
 
 /* 46B488 */ static struct lbl_8046B488_t lbl_8046B488;
@@ -278,16 +277,11 @@ void fn_80169900(u8 arg0, struct lbl_8046B488_t* arg1, s8* arg2, s8* arg3)
     }
 }
 
-s32 fn_80169A84(u8 arg0, s8* arg1, s8* arg2)
+void fn_80169A84(u8 arg0, s8* arg1, s8* arg2)
 {
     s8* p;
-    s32 count;
     s8* list;
     int i;
-    s8* src;
-    s8* dst;
-    u8 tmp;
-    s8 result;
     switch (arg0) {
     case 1:
         i = 0;
@@ -310,6 +304,7 @@ s32 fn_80169A84(u8 arg0, s8* arg1, s8* arg2)
         p = list;
         do {
             s8* q;
+            u8 tmp;
             q = &lbl_8046B488.x0 + HSD_Randi(0x1B);
             tmp = q[0x1C0];
             i += 1;
@@ -320,8 +315,10 @@ s32 fn_80169A84(u8 arg0, s8* arg1, s8* arg2)
 
         {
             s32 j;
+            s32 count;
             count = 0;
-            for (j = 0; j < 0x1A; j++) {
+            j = 0;
+            for (; j < 0x1A; j++) {
                 if (*list != -1) {
                     count += 1;
                     if (count > 0x10) {
@@ -335,6 +332,7 @@ s32 fn_80169A84(u8 arg0, s8* arg1, s8* arg2)
         {
             s8* q;
             s32 idx = 0;
+            s8 result;
             p = arg1;
             arg1 = arg2;
             while (*arg1 != -2) {
@@ -349,92 +347,108 @@ s32 fn_80169A84(u8 arg0, s8* arg1, s8* arg2)
             }
         }
         break;
-    case 0:
-        dst = arg1;
-        src = arg2;
-        while (*src != -2) {
-            *dst = -1;
-            src += 1;
-            dst += 1;
+    case 0: {
+        int i;
+        for (i = 0; arg2[i] != -2; i++) {
+            arg1[i] = -1;
         }
         break;
     }
+    }
+}
+
+static inline struct lbl_8046B488_t* fn_80169C54_inline(void)
+{
+    return fn_8016AE60();
 }
 
 void fn_80169C54(s8 arg0, s8 arg1)
 {
+    s8* character;
+    s32* costume_it0;
+    s32* costume_it1;
+    s32 fighter0;
+    s32 fighter1;
+    s32 slot;
+    s32 extra_fighter0;
+    s32 extra_fighter1;
+    s32 costume_idx0;
+    s32 costume_idx1;
+    s32 ckind;
     struct lbl_8046B488_t* st;
-    s32 buf[7];
-    s8* pc;
-    s32 n;
+    s32 costumes[7];
+    s8* scan;
+    s32 ncostumes;
     s32 i;
     s32 count;
-    s32 k;
-    s32 j;
-    s8* cp;
-    s32 p;
-    s32 ch;
+    s32 costume_idx;
 
-    n = 0;
-    st = fn_8016AE60();
-    pc = &st->x0;
+    ncostumes = 0;
+    st = fn_80169C54_inline();
+    scan = &st->x0;
     for (i = 0; i < 7; i++) {
-        buf[i] = -1;
+        costumes[i] = -1;
     }
     for (i = 0; i < 3; i++) {
-        if ((s32) *pc == 4) {
+        if ((s32) *scan == 4) {
             if (st->xB == 0) {
                 count = gm_80169238(4U);
-                for (k = 0; k < count; k++) {
-                    buf[k] = k;
-                    n++;
+                for (costume_idx = 0; costume_idx < count; costume_idx++) {
+                    costumes[costume_idx] = costume_idx;
+                    ncostumes++;
                 }
             } else {
-                n = 1;
-                buf[0] = st->xC;
+                ncostumes = 1;
+                costumes[0] = st->xC;
             }
             break;
         }
-        pc++;
+        scan++;
     }
 
     if (arg0 == 4) {
-        buf[n] = arg1;
-        n++;
+        costumes[ncostumes] = arg1;
+        ncostumes++;
     }
-    if (n > 0) {
-        j = 0;
-        cp = &st->x0;
+    if (ncostumes > 0) {
+        slot = 0;
+        character = &st->x0;
         do {
-            ch = *cp;
-            if (0x21 != ch && ch != 4) {
-                p = Player_800325C8((CharacterKind) ch, 0);
-                if ((p != -1) && (p != 4)) {
-                    for (k = 0; k < n; k++) {
-                        Player_80031DA8(p, buf[k]);
+            ckind = *character;
+            if (0x21 != ckind && ckind != 4) {
+                fighter0 = Player_800325C8((CharacterKind) ckind, 0);
+                if ((fighter0 != -1) && (fighter0 != 4)) {
+                    for (costume_it0 = &costumes[costume_idx0 = 0];
+                         costume_idx0 < ncostumes;
+                         costume_it0++, costume_idx0++)
+                    {
+                        Player_80031DA8(fighter0, *costume_it0);
                     }
                 }
-                p = Player_800325C8((CharacterKind) ch, 1);
-                if ((p != -1) && (p != 4)) {
-                    for (k = 0; k < n; k++) {
-                        Player_80031DA8(p, buf[k]);
+                fighter1 = Player_800325C8((CharacterKind) ckind, 1);
+                if ((fighter1 != -1) && (fighter1 != 4)) {
+                    for (costume_it1 = &costumes[costume_idx1 = 0];
+                         costume_idx1 < ncostumes;
+                         costume_it1++, costume_idx1++)
+                    {
+                        Player_80031DA8(fighter1, *costume_it1);
                     }
                 }
             }
-            j++;
-            cp++;
-        } while (j < 3);
+            slot++;
+            character++;
+        } while (slot < 3);
         if (arg0 != 4) {
-            p = Player_800325C8((CharacterKind) arg0, 0);
-            if ((p != -1) && (p != 4)) {
-                for (k = 0; k < n; k++) {
-                    Player_80031DA8(p, buf[k]);
+            extra_fighter0 = Player_800325C8((CharacterKind) arg0, 0);
+            if ((extra_fighter0 != -1) && (extra_fighter0 != 4)) {
+                for (costume_idx = 0; costume_idx < ncostumes; costume_idx++) {
+                    Player_80031DA8(extra_fighter0, costumes[costume_idx]);
                 }
             }
-            p = Player_800325C8((CharacterKind) arg0, 1);
-            if ((p != -1) && (p != 4)) {
-                for (k = 0; k < n; k++) {
-                    Player_80031DA8(p, buf[k]);
+            extra_fighter1 = Player_800325C8((CharacterKind) arg0, 1);
+            if ((extra_fighter1 != -1) && (extra_fighter1 != 4)) {
+                for (costume_idx = 0; costume_idx < ncostumes; costume_idx++) {
+                    Player_80031DA8(extra_fighter1, costumes[costume_idx]);
                 }
             }
         }
@@ -586,9 +600,9 @@ gm_8016A22C_header(struct lbl_8046B488_t* gp)
     return (struct gm_8016A22C_header*) gp;
 }
 
-s32 gm_8016A22C(s8 k0, s8 k1, s8 k2, u8 a3, u8 a4, int a5, int mode, int a7,
-                u8 color, u8 p87, u8 p8b, int x6, int x7, int x9, int xA,
-                int flag2, int flag1, f32 f1, f32 f2)
+void gm_8016A22C(s8 k0, s8 k1, s8 k2, u8 a3, u8 a4, u8 a5, int mode, int a7,
+                 u8 color, u8 p87, u8 p8b, int x6, int x7, int x9, int xA,
+                 int flag2, int flag1, f32 f1, f32 f2)
 {
     int i;
     struct lbl_8046B488_t* gp = &lbl_8046B488;
@@ -603,7 +617,7 @@ s32 gm_8016A22C(s8 k0, s8 k1, s8 k2, u8 a3, u8 a4, int a5, int mode, int a7,
 
     lbl_8046B488.x3 = a3;
     lbl_8046B488.x4 = a4;
-    lbl_8046B488.x5 = (u8) a5;
+    lbl_8046B488.x5 = a5;
 
     lbl_8046B488.x1AC = p87;
     lbl_8046B488.x1AD = 0x21;
@@ -657,7 +671,7 @@ s32 gm_8016A22C(s8 k0, s8 k1, s8 k2, u8 a3, u8 a4, int a5, int mode, int a7,
     }
     }
 
-    return fn_80169A84(gp->xE, gp->x124, gp->x20);
+    fn_80169A84(gp->xE, gp->x124, gp->x20);
 }
 
 void gm_8016A404(s32 arg0)

@@ -1,27 +1,27 @@
 #include "ifall.h"
 
-#include "if/if_2F6E.h"
-#include "if/if_2F72.h"
-#include "if/if_2FD9.h"
-#include "if/ifcoget.h"
-#include "if/ifhazard.h"
-#include "if/ifmagnify.h"
-#include "if/ifnametag.h"
-#include "if/ifstatus.h"
-#include "if/ifstock.h"
-#include "if/iftime.h"
-#include "lb/lb_00B0.h"
-#include "lb/lbarchive.h"
-#include "lb/lbspdisplay.h"
-#include "sc/types.h"
+#include "if_2F6E.h"
+#include "if_2F72.h"
+#include "if_2FD9.h"
+#include "ifcoget.h"
+#include "ifhazard.h"
+#include "ifmagnify.h"
+#include "ifnametag.h"
+#include "ifstatus.h"
+#include "ifstock.h"
+#include "iftime.h"
 
-#include <baselib/cobj.h>
-#include <baselib/gobj.h>
-#include <baselib/gobjgxlink.h>
-#include <baselib/gobjobject.h>
-#include <baselib/gobjplink.h>
-#include <baselib/jobj.h>
-#include <baselib/lobj.h>
+#include <sysdolphin/baselib/cobj.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/gobjgxlink.h>
+#include <sysdolphin/baselib/gobjobject.h>
+#include <sysdolphin/baselib/gobjplink.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <sysdolphin/baselib/lobj.h>
+#include <melee/lb/lb_00B0.h>
+#include <melee/lb/lbarchive.h>
+#include <melee/lb/lbspdisplay.h>
+#include <melee/sc/types.h>
 
 static struct ifAll_804A0FD8_t {
     /* 0x00 */ HSD_GObj* gobj;

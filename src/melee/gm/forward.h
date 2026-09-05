@@ -1,7 +1,7 @@
 #ifndef MELEE_GM_FORWARD_H
 #define MELEE_GM_FORWARD_H
 
-#include <platform.h>
+#include <Runtime/platform.h>
 
 /// @todo Put in proper places. ::GM_MAX_PLAYERS is ::Gm_Player_NumMax but
 /// needs to be used for array size declarations.
@@ -154,7 +154,7 @@ typedef struct gm_8017DB6C_arg0_t gm_8017DB6C_arg0_t;
 typedef struct gmm_x0_528_t gmm_x0_528_t;
 typedef struct lbl_8046B6A0_24C_t lbl_8046B6A0_24C_t;
 typedef struct lbl_8046B6A0_t lbl_8046B6A0_t;
-typedef struct lbl_8046DBD8_t lbl_8046DBD8_t;
+typedef struct ChallengerData ChallengerData;
 typedef struct MatchEnd MatchEnd;
 typedef struct MatchExitInfo MatchExitInfo;
 typedef struct MatchPlayerData MatchPlayerData;

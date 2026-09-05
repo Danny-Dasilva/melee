@@ -9,16 +9,16 @@
 
 #include "lb_020A.h"
 
-#include <placeholder.h>
+#include "lbvector.h"
 
-#include "ft/types.h"
+#include <placeholder.h>
 
 #include <math.h>
 #include <dolphin/mtx.h>
-#include <baselib/jobj.h>
-#include <baselib/mtx.h>
-#include <baselib/quatlib.h>
-#include <melee/lb/lbvector.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <sysdolphin/baselib/mtx.h>
+#include <sysdolphin/baselib/quatlib.h>
+#include <melee/ft/types.h>
 
 static inline HSD_JObj* jobj_parent(HSD_JObj* jobj)
 {

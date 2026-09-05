@@ -3,12 +3,10 @@
 
 #include <placeholder.h>
 
-#include "baselib/forward.h"
+#include <melee/gm/forward.h>
+#include <sysdolphin/baselib/forward.h>
 
-#include "dolphin/gx/GXStruct.h"
-
-#include "gm/forward.h"
-
+#include <dolphin/gx/GXStruct.h>
 #include <dolphin/mtx.h>
 
 struct ResultsPlayerData;

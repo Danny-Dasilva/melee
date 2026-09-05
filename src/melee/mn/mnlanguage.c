@@ -1,24 +1,25 @@
-#include "baselib/gobjuserdata.h"
+#include "mnlanguage.h"
 
-#include "gm/forward.h"
-#include "sc/forward.h"
+#include "inlines.h"
+#include "mnmain.h"
 
-#include <baselib/object.h>
+#include <melee/gm/forward.h>
+#include <melee/sc/forward.h>
+
 #include <sysdolphin/baselib/gobj.h>
 #include <sysdolphin/baselib/gobjgxlink.h>
 #include <sysdolphin/baselib/gobjobject.h>
 #include <sysdolphin/baselib/gobjplink.h>
 #include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/gobjuserdata.h>
 #include <sysdolphin/baselib/jobj.h>
 #include <sysdolphin/baselib/memory.h>
+#include <sysdolphin/baselib/object.h>
 #include <sysdolphin/baselib/sislib.h>
 #include <melee/lb/lbarchive.h>
 #include <melee/lb/lbcardgame.h>
 #include <melee/lb/lblanguage.h>
 #include <melee/lb/lbspdisplay.h>
-#include <melee/mn/inlines.h>
-#include <melee/mn/mnlanguage.h>
-#include <melee/mn/mnmain.h>
 
 struct mnUserData {
     u8 x0, x1, x2, x3;
@@ -54,7 +55,7 @@ void mnLanguage_8024BFE0(HSD_GObj* unused)
             user_data = HSD_GObjGetUserData(mn_gobj);
             if (user_data->x1 != user_data->x0) {
                 lbLang_SetSavedLanguage(user_data->x0);
-                lb_8001CE00();
+                lbCardGame_UpdatePowerTime();
                 lbAudioAx_80027AB0(0xAD);
                 mn_80229860(GM_MENU);
                 mn_8022F1A8(1, 9);

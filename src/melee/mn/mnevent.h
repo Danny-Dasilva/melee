@@ -2,8 +2,8 @@
 #define MELEE_MN_EVENT_H
 
 #include <dolphin/mtx.h>
-#include <baselib/gobj.h>
-#include <baselib/jobj.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/jobj.h>
 
 typedef struct MnEventData {
     /* 0x00 */ u8 page;
@@ -33,8 +33,5 @@ typedef struct MnEventData {
 
 extern void* mnEvent_804A08F8[];
 extern void* mnEvent_804A0908[4];
-extern HSD_GObj* mnEvent_804D6C60;
-extern u8 mnEvent_804D6C64;
-extern u8 mnEvent_804D6C65;
 
 #endif

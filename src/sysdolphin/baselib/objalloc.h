@@ -1,9 +1,8 @@
 #ifndef _objalloc_h_
 #define _objalloc_h_
 
-#include <platform.h>
-
-#include "baselib/debug.h"
+#include <sysdolphin/baselib/debug.h>
+#include <Runtime/platform.h>
 
 typedef struct _objheap {
     u32 top;

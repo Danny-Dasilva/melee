@@ -1,13 +1,13 @@
 #ifndef GALE01_1EFC68
 #define GALE01_1EFC68
 
-#include "gr/forward.h"
-#include "lb/forward.h"
-#include "sc/forward.h"
-#include <baselib/forward.h>
+#include <melee/gr/forward.h>
+#include <melee/lb/forward.h>
+#include <melee/sc/forward.h>
+#include <sysdolphin/baselib/forward.h>
 
 #include <dolphin/mtx.h>
-#include <baselib/spline.h>
+#include <sysdolphin/baselib/spline.h>
 
 /* 1EFC68 */ void grMuteCity_801EFC68(bool);
 /* 1EFC6C */ void grMuteCity_801EFC6C(void);

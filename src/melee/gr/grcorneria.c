@@ -14,31 +14,30 @@
 
 #include <placeholder.h>
 
-#include "cm/camera.h"
-#include "ft/ftlib.h"
-#include "gm/gm_1832.h"
-#include "gm/gm_1A45.h"
-#include "gm/gmregclear.h"
-#include "if/ifcoget.h"
-#include "if/ifstatus.h"
-#include "it/item.h"
-#include "it/items/itarwinglaser.h"
-#include "it/items/itgreatfoxlaser.h"
-#include "lb/lb_00B0.h"
-#include "lb/lb_00F9.h"
-#include "lb/lbaudio_ax.h"
-#include "mp/mplib.h"
-#include "pl/player.h"
-
 #include <dolphin/types.h>
-#include <baselib/controller.h>
-#include <baselib/debug.h>
-#include <baselib/generator.h>
-#include <baselib/gobj.h>
-#include <baselib/gobjgxlink.h>
-#include <baselib/jobj.h>
-#include <baselib/random.h>
-#include <baselib/sislib.h>
+#include <sysdolphin/baselib/controller.h>
+#include <sysdolphin/baselib/debug.h>
+#include <sysdolphin/baselib/generator.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/gobjgxlink.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <sysdolphin/baselib/random.h>
+#include <sysdolphin/baselib/sislib.h>
+#include <melee/cm/camera.h>
+#include <melee/ft/ftlib.h>
+#include <melee/gm/gm_1879.h>
+#include <melee/gm/gm_1A45.h>
+#include <melee/gm/gmregclear.h>
+#include <melee/if/ifcoget.h>
+#include <melee/if/ifstatus.h>
+#include <melee/it/item.h>
+#include <melee/it/kinds/itarwinglaser.h>
+#include <melee/it/kinds/itgreatfoxlaser.h>
+#include <melee/lb/lb_00B0.h>
+#include <melee/lb/lb_00F9.h>
+#include <melee/lb/lbaudio_ax.h>
+#include <melee/mp/mplib.h>
+#include <melee/pl/player.h>
 
 struct grCorneria_YakumonoParam {
     /* 0x00 */ f32 x0;

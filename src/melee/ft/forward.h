@@ -1,13 +1,12 @@
 #ifndef MELEE_FT_FORWARD_H
 #define MELEE_FT_FORWARD_H
 
-#include <platform.h>
-
-#include "gr/forward.h"
-#include "lb/forward.h"
-#include <baselib/forward.h>
+#include <melee/gr/forward.h>
+#include <melee/lb/forward.h>
+#include <sysdolphin/baselib/forward.h>
 
 #include <dolphin/mtx.h>
+#include <Runtime/platform.h>
 
 #define FIGHTERVARS_SIZE 0xF8
 
@@ -71,7 +70,7 @@ struct Fighter_GObj {
     /* +34 */ void* x34_unk;
 };
 #else
-#include <baselib/gobj.h>
+#include <sysdolphin/baselib/gobj.h>
 typedef struct HSD_GObj Fighter_GObj;
 #endif
 

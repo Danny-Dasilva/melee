@@ -13,26 +13,25 @@
 #include "inlines.h"
 #include "types.h"
 
-#include "baselib/displayfunc.h"
-#include "baselib/gobjgxlink.h"
-#include "baselib/gobjobject.h"
-#include "baselib/gobjplink.h"
-#include "baselib/gobjproc.h"
-#include "baselib/gobjuserdata.h"
-#include "baselib/particle.h"
-#include "baselib/psappsrt.h"
-#include "baselib/psdisp.h"
-#include "baselib/psstructs.h"
-#include "baselib/state.h"
-#include "dolphin/mtx.h"
-#include "ft/inlines.h"
-#include "ftCommon/ftCo_Bury.h"
-#include "lb/lb_00B0.h"
-#include "lb/lbspdisplay.h"
-
 #include <math.h>
 #include <stdarg.h>
-#include <baselib/generator.h>
+#include <dolphin/mtx.h>
+#include <sysdolphin/baselib/displayfunc.h>
+#include <sysdolphin/baselib/generator.h>
+#include <sysdolphin/baselib/gobjgxlink.h>
+#include <sysdolphin/baselib/gobjobject.h>
+#include <sysdolphin/baselib/gobjplink.h>
+#include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/gobjuserdata.h>
+#include <sysdolphin/baselib/particle.h>
+#include <sysdolphin/baselib/psappsrt.h>
+#include <sysdolphin/baselib/psdisp.h>
+#include <sysdolphin/baselib/psstructs.h>
+#include <sysdolphin/baselib/state.h>
+#include <melee/ft/inlines.h>
+#include <melee/ft/kinds/ftCommon/ftCo_Bury.h>
+#include <melee/lb/lb_00B0.h>
+#include <melee/lb/lbspdisplay.h>
 // externs
 
 extern EF_DAT_Entry efAsync_DatEntries[51];
@@ -1050,20 +1049,16 @@ void (*lbl_803BF810[0x03])(HSD_Particle* particle) = { efLib_Cb_ParticleRender,
 // parent joint.
 void efLib_Cb_PtclAppSRTHook(HSD_Generator* gen)
 {
-    if (gen->cmdList == ((HSD_PSCmdList*) ptclref_804D0E5C[0][0x96])->cmdList)
-    {
+    if (gen->cmdList == ptclref_804D0E5C[0][0x96]->cmdList) {
         hsd_8039D1E4(gen, lbl_803BF810);
     }
-    if (gen->cmdList == ((HSD_PSCmdList*) ptclref_804D0E5C[0][0x97])->cmdList)
-    {
+    if (gen->cmdList == ptclref_804D0E5C[0][0x97]->cmdList) {
         hsd_8039D1E4(gen, lbl_803BF810);
     }
-    if (gen->cmdList == ((HSD_PSCmdList*) ptclref_804D0E5C[0][0x98])->cmdList)
-    {
+    if (gen->cmdList == ptclref_804D0E5C[0][0x98]->cmdList) {
         hsd_8039D1E4(gen, lbl_803BF810);
     }
-    if (gen->cmdList == ((HSD_PSCmdList*) ptclref_804D0E5C[0][0x21B])->cmdList)
-    {
+    if (gen->cmdList == ptclref_804D0E5C[0][0x21B]->cmdList) {
         hsd_8039D1E4(gen, lbl_803BF810);
     }
 }

@@ -1,34 +1,34 @@
 #include "gmcamera.h"
 
+#include "gm_1601.h"
+#include "gm_16AE.h"
+#include "gm_1A45.h"
+#include "gmpause.h"
+#include "types.h"
+
 #include <placeholder.h>
-#include <platform.h>
 
-#include "baselib/archive.h"
-#include "baselib/controller.h"
+#include <sysdolphin/baselib/forward.h>
 
-#include "baselib/forward.h"
-
-#include "baselib/gobj.h"
-#include "baselib/gobjgxlink.h"
-#include "baselib/gobjobject.h"
-#include "baselib/gobjproc.h"
-#include "baselib/jobj.h"
-#include "baselib/sislib.h"
-#include "cm/cmsnap.h"
-#include "dolphin/pad.h"
-#include "gm/gm_1601.h"
-#include "gm/gm_16AE.h"
-#include "gm/gm_1A45.h"
-#include "gm/gmpause.h"
-#include "gm/types.h"
-#include "if/ifall.h"
-#include "lb/lbarchive.h"
-#include "lb/lbaudio_ax.h"
-#include "lb/lbcardnew.h"
-#include "lb/lbsnap.h"
-#include "lb/lbspdisplay.h"
-#include "mn/inlines.h"
-#include "sc/types.h"
+#include <dolphin/pad.h>
+#include <sysdolphin/baselib/archive.h>
+#include <sysdolphin/baselib/controller.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/gobjgxlink.h>
+#include <sysdolphin/baselib/gobjobject.h>
+#include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <sysdolphin/baselib/sislib.h>
+#include <melee/cm/cmsnap.h>
+#include <melee/if/ifall.h>
+#include <melee/lb/lbarchive.h>
+#include <melee/lb/lbaudio_ax.h>
+#include <melee/lb/lbcardnew.h>
+#include <melee/lb/lbsnap.h>
+#include <melee/lb/lbspdisplay.h>
+#include <melee/mn/inlines.h>
+#include <melee/sc/types.h>
+#include <Runtime/platform.h>
 
 typedef struct _SisLibUnkStruct2 {
     /*0x00*/ u8 x0_padding[0x8 - 0x0];

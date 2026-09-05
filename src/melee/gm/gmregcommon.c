@@ -1,9 +1,10 @@
 #include "gmregcommon.h"
 
+#include "gm_unsplit.h"
+
 #include <melee/ft/forward.h>
 
-#include <baselib/debug.h>
-#include <melee/gm/gm_unsplit.h>
+#include <sysdolphin/baselib/debug.h>
 
 #define NUM_OPPONENTS 3
 

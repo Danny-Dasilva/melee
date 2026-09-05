@@ -2,22 +2,21 @@
 #define MELEE_GR_TYPES_H
 
 #include <placeholder.h>
-#include <platform.h>
 
-#include "dolphin/gx/GXStruct.h"
-
-#include "mp/forward.h"
 #include <melee/cm/forward.h>
 #include <melee/gr/forward.h>
 #include <melee/it/forward.h>
 #include <melee/lb/forward.h>
+#include <melee/mp/forward.h>
 #include <melee/sc/forward.h>
 #include <sysdolphin/baselib/forward.h>
 
 #include <dolphin/gx.h>
+#include <dolphin/gx/GXStruct.h>
 #include <dolphin/mtx.h>
-#include <baselib/spline.h>
+#include <sysdolphin/baselib/spline.h>
 #include <melee/lb/types.h>
+#include <Runtime/platform.h>
 
 typedef struct StageBlastZone {
     f32 left;   // 0x74
@@ -757,10 +756,11 @@ struct grIceMt_GObj10_GroundVars {
 typedef struct grInishie1_Block {
     s16 status;
     s16 x2;
-    s32 x4; ///< probably a counter
+    s16 x4;
+    s16 x6;
     f32 x8; ///< probably a y transform
     f32 xC; ///< probably a delta for x8
-    HSD_JObj* jobj;
+    f32 x10;
     HSD_JObj* jobj2;
     HSD_GObj* hatena_gobj; ///< named in an assert
     Item_GObj* item_gobj;
@@ -771,7 +771,7 @@ typedef struct grInishie1_Block {
 /// @todo probably mistakes in this and Vars2
 /// @todo this is #Map_GroundVars
 typedef struct grInishie1_GroundVars {
-    char pad_C4[2];
+    u16 xC4;
     s16 xC6;
     s16 xC8;
     s16 xCA;
@@ -1823,16 +1823,7 @@ struct Ground {
     HSD_GObj* x18; // 0x18
     HSD_GObjEvent x1C_callback;
     int x20[8];
-    Vec3 self_vel;
-    Vec3 cur_pos;
-    int x58;
-    int x5C;
-    int x60;
-    int x64;
-    int x68;
-    GXColor x6C;
-    int x70;
-    char pad_74[0xC0 - 0x74];
+    ColorOverlay color_overlay; // 0x40
     f32 xC0;
 
     /**

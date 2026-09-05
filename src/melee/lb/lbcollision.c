@@ -3,24 +3,22 @@
 #include "lb_00B0.h"
 #include "lbaudio_ax.h"
 #include "lbvector.h"
+#include "types.h"
 
 #include <placeholder.h>
-#include <platform.h>
 
-#include "ft/types.h"
-
-#include "lb/forward.h"
-
-#include "lb/types.h"
+#include "forward.h"
 
 #include <math.h>
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
-#include <baselib/cobj.h>
-#include <baselib/jobj.h>
-#include <baselib/mtx.h>
-#include <baselib/state.h>
-#include <baselib/tev.h>
+#include <sysdolphin/baselib/cobj.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <sysdolphin/baselib/mtx.h>
+#include <sysdolphin/baselib/state.h>
+#include <sysdolphin/baselib/tev.h>
+#include <melee/ft/types.h>
+#include <Runtime/platform.h>
 
 /* 006E58 */ static bool
 lbColl_80006E58(Vec3* hit_start, Vec3* hit_end, Vec3* hurt_start,
@@ -51,23 +49,6 @@ static GXColor lbColl_804D36E8 = { 0xFF, 0xFF, 0xFF, 0x80 };
 static GXColor lbColl_804D36EC = { 0x80, 0x80, 0x80, 0x80 };
 static GXColor lbColl_804D36F0 = { 0xFF, 0xFF, 0x00, 0x80 };
 
-/// .sdata2
-float const lbColl_804D79F0 = 1e-5;
-float const lbColl_804D79F4 = -1e-5;
-float const lbColl_804D79F8 = 0;
-f64 const lbColl_804D7A00 = 1;
-float const lbColl_804D7A08 = 1;
-f64 const lbColl_804D7A10 = 0;
-f64 const lbColl_804D7A18 = 0.5;
-f64 const lbColl_804D7A20 = 3.0;
-float const lbColl_804D7A28 = 2;
-float const lbColl_804D7A2C = 4;
-float const lbColl_804D7A30 = M_PI;
-float const lbColl_804D7A34 = 20;
-float const lbColl_804D7A38 = 3;
-float const lbColl_804D7A3C = 0.5;
-float const lbColl_804D7A40 = 5;
-
 /// .data
 int lbColl_803B9880[] = {
     0x00083D60, 0x00083D60, 0x00083D60, 0x0000005B, 0x0000005A, 0x00000059,
@@ -91,13 +72,161 @@ struct unk {
     &lbColl_804D36B8, &lbColl_804D36BC, &lbColl_804D36C0,
 };
 
-u8 lbColl_803B9940[0x1A0] = { 0 };
-u8 lbColl_803B9AE0[0x1A0] = { 0 };
-u8 lbColl_803B9C80[0x120] = { 0 };
-u8 lbl_803B9DA0[0x80] = { 0 };
-u8 lbl_803B9E20[0xA0] = { 0 };
-u8 lbColl_803B9EC0[0x60] = { 0 };
-u8 lbColl_803B9F20[0xA0] = { 0 };
+u8 lbColl_SpherePositions[0x1A0] = {
+    0x29, 0xCF, 0x2D, 0x41, 0x11, 0x51, 0x20, 0x00, 0x2D, 0x41, 0x1F, 0xFF,
+    0x29, 0xCF, 0xE7, 0x83, 0x29, 0xCF, 0x00, 0x00, 0xC4, 0xE0, 0x18, 0x7D,
+    0x11, 0x51, 0x3B, 0x20, 0x11, 0x51, 0x11, 0x51, 0xD2, 0xBF, 0x29, 0xCF,
+    0x00, 0x00, 0xD2, 0xBF, 0x2D, 0x41, 0x16, 0xA0, 0x18, 0x7D, 0x36, 0xA0,
+    0x00, 0x00, 0x18, 0x7D, 0x3B, 0x20, 0x09, 0x5F, 0xC4, 0xE0, 0x16, 0xA0,
+    0x00, 0x00, 0x3B, 0x20, 0x18, 0x7D, 0x09, 0x5F, 0x3B, 0x20, 0x16, 0xA0,
+    0x11, 0x51, 0x2D, 0x41, 0x29, 0xCF, 0x00, 0x00, 0x2D, 0x41, 0x2D, 0x41,
+    0x29, 0xCF, 0x18, 0x7D, 0x29, 0xCF, 0x36, 0xA0, 0x18, 0x7D, 0x16, 0xA0,
+    0x2D, 0x41, 0x00, 0x00, 0x2D, 0x41, 0x3B, 0x20, 0x00, 0x00, 0x18, 0x7D,
+    0x36, 0xA0, 0xE7, 0x83, 0x16, 0xA0, 0x16, 0xA0, 0x3B, 0x20, 0x09, 0x5F,
+    0x20, 0x00, 0xD2, 0xBF, 0x1F, 0xFF, 0x29, 0xCF, 0xD2, 0xBF, 0x11, 0x51,
+    0x16, 0xA0, 0xC4, 0xE0, 0x09, 0x5F, 0x11, 0x51, 0xC4, 0xE0, 0x11, 0x51,
+    0x00, 0x00, 0x00, 0x00, 0x3F, 0xFF, 0x18, 0x7D, 0x00, 0x00, 0x3B, 0x20,
+    0x16, 0xA0, 0xE7, 0x83, 0x36, 0xA0, 0x00, 0x00, 0xE7, 0x83, 0x3B, 0x20,
+    0x00, 0x00, 0x3B, 0x20, 0xE7, 0x83, 0x00, 0x00, 0x2D, 0x41, 0xD2, 0xBF,
+    0x00, 0x00, 0x18, 0x7D, 0xC4, 0xE0, 0x00, 0x00, 0x00, 0x00, 0xC0, 0x01,
+    0x00, 0x00, 0xE7, 0x83, 0xC4, 0xE0, 0x00, 0x00, 0xD2, 0xBF, 0xD2, 0xBF,
+    0x00, 0x00, 0xC4, 0xE0, 0xE7, 0x83, 0x09, 0x5F, 0x3B, 0x20, 0xE9, 0x60,
+    0x11, 0x51, 0x2D, 0x41, 0xD6, 0x31, 0x16, 0xA0, 0x18, 0x7D, 0xC9, 0x60,
+    0x18, 0x7D, 0x00, 0x00, 0xC4, 0xE0, 0x16, 0xA0, 0xE7, 0x83, 0xC9, 0x60,
+    0x11, 0x51, 0xD2, 0xBF, 0xD6, 0x31, 0x09, 0x5F, 0xC4, 0xE0, 0xE9, 0x60,
+    0x11, 0x51, 0x3B, 0x20, 0xEE, 0xAF, 0x1F, 0xFF, 0x2D, 0x41, 0xE0, 0x00,
+    0x29, 0xCF, 0x18, 0x7D, 0xD6, 0x31, 0x2D, 0x41, 0x00, 0x00, 0xD2, 0xBF,
+    0x29, 0xCF, 0xE7, 0x83, 0xD6, 0x31, 0x1F, 0xFF, 0xD2, 0xBF, 0xE0, 0x00,
+    0x11, 0x51, 0xC4, 0xE0, 0xEE, 0xAF, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00,
+    0x18, 0x7D, 0x3B, 0x20, 0x00, 0x00, 0x16, 0xA0, 0x3B, 0x20, 0xF6, 0xA1,
+    0x2D, 0x41, 0x2D, 0x41, 0x00, 0x00, 0x29, 0xCF, 0x2D, 0x41, 0xEE, 0xAF,
+    0x3B, 0x20, 0x18, 0x7D, 0x00, 0x00, 0x36, 0xA0, 0x18, 0x7D, 0xE9, 0x60,
+    0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3B, 0x20, 0x00, 0x00, 0xE7, 0x83,
+    0x3B, 0x20, 0xE7, 0x83, 0x00, 0x00, 0x36, 0xA0, 0xE7, 0x83, 0xE9, 0x60,
+    0x2D, 0x41, 0xD2, 0xBF, 0x00, 0x00, 0x29, 0xCF, 0xD2, 0xBF, 0xEE, 0xAF,
+    0x00, 0x00, 0xC0, 0x00, 0x00, 0x00, 0x18, 0x7D, 0xC4, 0xE0, 0x00, 0x00,
+    0x16, 0xA0, 0xC4, 0xE0, 0xF6, 0xA1, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+u8 lbColl_SphereNormals[0x1A0] = {
+    0x29, 0xC7, 0x2D, 0x49, 0x11, 0x4E, 0x1F, 0xF9, 0x2D, 0x49, 0x1F, 0xF9,
+    0x29, 0xCD, 0xE7, 0x7B, 0x29, 0xCD, 0x00, 0x00, 0xC4, 0xDC, 0x18, 0x75,
+    0x11, 0x4B, 0x3B, 0x24, 0x11, 0x4B, 0x11, 0x4E, 0xD2, 0xB7, 0x29, 0xC7,
+    0x00, 0x00, 0xD2, 0xB7, 0x2D, 0x38, 0x16, 0x9F, 0x18, 0x85, 0x36, 0x9D,
+    0x00, 0x00, 0x18, 0x85, 0x3B, 0x1D, 0x09, 0x5C, 0xC4, 0xDC, 0x16, 0x99,
+    0x00, 0x00, 0x3B, 0x24, 0x18, 0x75, 0x09, 0x5C, 0x3B, 0x24, 0x16, 0x99,
+    0x11, 0x4E, 0x2D, 0x49, 0x29, 0xC7, 0x00, 0x00, 0x2D, 0x49, 0x2D, 0x38,
+    0x29, 0xCD, 0x18, 0x85, 0x29, 0xCD, 0x36, 0x9D, 0x18, 0x85, 0x16, 0x9F,
+    0x2D, 0x41, 0x00, 0x00, 0x2D, 0x41, 0x3B, 0x20, 0x00, 0x00, 0x18, 0x7D,
+    0x36, 0x9D, 0xE7, 0x7B, 0x16, 0x9F, 0x16, 0x99, 0x3B, 0x24, 0x09, 0x5C,
+    0x1F, 0xF9, 0xD2, 0xB7, 0x1F, 0xF9, 0x29, 0xC7, 0xD2, 0xB7, 0x11, 0x4E,
+    0x16, 0x99, 0xC4, 0xDC, 0x09, 0x5C, 0x11, 0x4B, 0xC4, 0xDC, 0x11, 0x4B,
+    0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x18, 0x7D, 0x00, 0x00, 0x3B, 0x20,
+    0x16, 0x9F, 0xE7, 0x7B, 0x36, 0x9D, 0x00, 0x00, 0xE7, 0x7B, 0x3B, 0x1D,
+    0x00, 0x00, 0x3B, 0x24, 0xE7, 0x8B, 0x00, 0x00, 0x2D, 0x49, 0xD2, 0xC8,
+    0x00, 0x00, 0x18, 0x85, 0xC4, 0xE3, 0x00, 0x00, 0x00, 0x00, 0xC0, 0x00,
+    0x00, 0x00, 0xE7, 0x7B, 0xC4, 0xE3, 0x00, 0x00, 0xD2, 0xB7, 0xD2, 0xC8,
+    0x00, 0x00, 0xC4, 0xDC, 0xE7, 0x8B, 0x09, 0x5C, 0x3B, 0x24, 0xE9, 0x67,
+    0x11, 0x4E, 0x2D, 0x49, 0xD6, 0x39, 0x16, 0x9F, 0x18, 0x85, 0xC9, 0x63,
+    0x18, 0x7D, 0x00, 0x00, 0xC4, 0xE0, 0x16, 0x9F, 0xE7, 0x7B, 0xC9, 0x63,
+    0x11, 0x4E, 0xD2, 0xB7, 0xD6, 0x39, 0x09, 0x5C, 0xC4, 0xDC, 0xE9, 0x67,
+    0x11, 0x4B, 0x3B, 0x24, 0xEE, 0xB5, 0x1F, 0xF9, 0x2D, 0x49, 0xE0, 0x07,
+    0x29, 0xCD, 0x18, 0x85, 0xD6, 0x33, 0x2D, 0x41, 0x00, 0x00, 0xD2, 0xBF,
+    0x29, 0xCD, 0xE7, 0x7B, 0xD6, 0x33, 0x1F, 0xF9, 0xD2, 0xB7, 0xE0, 0x07,
+    0x11, 0x4B, 0xC4, 0xDC, 0xEE, 0xB5, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00,
+    0x18, 0x75, 0x3B, 0x24, 0x00, 0x00, 0x16, 0x99, 0x3B, 0x24, 0xF6, 0xA4,
+    0x2D, 0x38, 0x2D, 0x49, 0x00, 0x00, 0x29, 0xC7, 0x2D, 0x49, 0xEE, 0xB2,
+    0x3B, 0x1D, 0x18, 0x85, 0x00, 0x00, 0x36, 0x9D, 0x18, 0x85, 0xE9, 0x61,
+    0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3B, 0x20, 0x00, 0x00, 0xE7, 0x83,
+    0x3B, 0x1D, 0xE7, 0x7B, 0x00, 0x00, 0x36, 0x9D, 0xE7, 0x7B, 0xE9, 0x61,
+    0x2D, 0x38, 0xD2, 0xB7, 0x00, 0x00, 0x29, 0xC7, 0xD2, 0xB7, 0xEE, 0xB2,
+    0x00, 0x00, 0xC0, 0x00, 0x00, 0x00, 0x18, 0x75, 0xC4, 0xDC, 0x00, 0x00,
+    0x16, 0x99, 0xC4, 0xDC, 0xF6, 0xA4, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+u8 lbColl_SphereDisplayList[0x120] = {
+    0x98, 0x00, 0x75, 0x0B, 0x0B, 0x04, 0x04, 0x0C, 0x0C, 0x01, 0x01, 0x07,
+    0x07, 0x0E, 0x0E, 0x19, 0x19, 0x10, 0x10, 0x1A, 0x1A, 0x02, 0x02, 0x05,
+    0x05, 0x14, 0x14, 0x09, 0x09, 0x14, 0x14, 0x17, 0x17, 0x15, 0x15, 0x17,
+    0x17, 0x16, 0x16, 0x17, 0x17, 0x3E, 0x3E, 0x09, 0x09, 0x03, 0x03, 0x05,
+    0x05, 0x06, 0x06, 0x1A, 0x1A, 0x1B, 0x1B, 0x19, 0x19, 0x18, 0x18, 0x07,
+    0x07, 0x08, 0x08, 0x0C, 0x0C, 0x0D, 0x0D, 0x0B, 0x0B, 0x0A, 0x0A, 0x0B,
+    0x0B, 0x31, 0x31, 0x04, 0x04, 0x31, 0x31, 0x13, 0x13, 0x32, 0x32, 0x00,
+    0x00, 0x34, 0x34, 0x0F, 0x0F, 0x36, 0x36, 0x11, 0x11, 0x38, 0x38, 0x12,
+    0x12, 0x3A, 0x3A, 0x15, 0x15, 0x3C, 0x3C, 0x16, 0x16, 0x3F, 0x3F, 0x3E,
+    0x3E, 0x3F, 0x3F, 0x40, 0x40, 0x3F, 0x3F, 0x3D, 0x3D, 0x3C, 0x3C, 0x3B,
+    0x3B, 0x3A, 0x3A, 0x39, 0x39, 0x38, 0x38, 0x37, 0x37, 0x36, 0x36, 0x35,
+    0x35, 0x34, 0x34, 0x33, 0x33, 0x32, 0x32, 0x33, 0x33, 0x31, 0x31, 0x33,
+    0x33, 0x2A, 0x2A, 0x35, 0x35, 0x2B, 0x2B, 0x37, 0x37, 0x2C, 0x2C, 0x39,
+    0x39, 0x2D, 0x2D, 0x3B, 0x3B, 0x2E, 0x2E, 0x3D, 0x3D, 0x2F, 0x2F, 0x40,
+    0x40, 0x30, 0x30, 0x3E, 0x3E, 0x30, 0x30, 0x29, 0x29, 0x30, 0x30, 0x28,
+    0x28, 0x2F, 0x2F, 0x27, 0x27, 0x2E, 0x2E, 0x26, 0x26, 0x2D, 0x2D, 0x25,
+    0x25, 0x2C, 0x2C, 0x24, 0x24, 0x2B, 0x2B, 0x23, 0x23, 0x2A, 0x2A, 0x23,
+    0x23, 0x31, 0x31, 0x23, 0x23, 0x1C, 0x1C, 0x24, 0x24, 0x1D, 0x1D, 0x25,
+    0x25, 0x1E, 0x1E, 0x26, 0x26, 0x1F, 0x1F, 0x27, 0x27, 0x20, 0x20, 0x28,
+    0x28, 0x21, 0x21, 0x29, 0x29, 0x22, 0x22, 0x3E, 0x3E, 0x98, 0x00, 0x0C,
+    0x15, 0x15, 0x14, 0x14, 0x12, 0x12, 0x02, 0x02, 0x11, 0x11, 0x10, 0x10,
+    0x0F, 0x0F, 0x0E, 0x0E, 0x00, 0x00, 0x01, 0x01, 0x13, 0x13, 0x04, 0x04,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+u8 lbColl_CylinderPositions[0x80] = {
+    0xE0, 0x00, 0x00, 0x00, 0x3F, 0xFF, 0xE0, 0x01, 0xE7, 0x83, 0x3B, 0x20,
+    0xE0, 0x00, 0x00, 0x00, 0xC0, 0x01, 0x00, 0x00, 0x00, 0x00, 0xC0, 0x01,
+    0x20, 0x00, 0x00, 0x00, 0xC0, 0x01, 0xE0, 0x01, 0xC4, 0xE0, 0xE7, 0x83,
+    0xE0, 0x01, 0xE7, 0x83, 0xC4, 0xE0, 0xE0, 0x01, 0xD2, 0xBF, 0xD2, 0xBF,
+    0xE0, 0x00, 0x18, 0x7D, 0xC4, 0xE0, 0x00, 0x00, 0x18, 0x7D, 0xC4, 0xE0,
+    0x1F, 0xFF, 0x18, 0x7D, 0xC4, 0xE0, 0x1F, 0xFF, 0x18, 0x7D, 0x3B, 0x20,
+    0xE0, 0x00, 0x18, 0x7D, 0x3B, 0x20, 0xE0, 0x00, 0x2D, 0x41, 0x2D, 0x41,
+    0x00, 0x00, 0x18, 0x7D, 0x3B, 0x20, 0xE0, 0x01, 0xC0, 0x01, 0x00, 0x00,
+    0x00, 0x00, 0xE7, 0x83, 0xC4, 0xE0, 0x00, 0x00, 0xD2, 0xBF, 0xD2, 0xBF,
+    0x20, 0x00, 0xD2, 0xBF, 0xD2, 0xBF, 0x20, 0x00, 0xE7, 0x83, 0xC4, 0xE0,
+    0xE0, 0x00, 0x2D, 0x41, 0xD2, 0xBF, 0x00, 0x00,
+};
+u8 lbColl_UnknownData[0xA0] = {
+    0x2D, 0x41, 0xD2, 0xBF, 0x1F, 0xFF, 0x2D, 0x41, 0xD2, 0xBF, 0x00, 0x00,
+    0xC4, 0xE0, 0xE7, 0x83, 0x00, 0x00, 0xC0, 0x01, 0x00, 0x00, 0x20, 0x00,
+    0xC0, 0x01, 0x00, 0x00, 0x20, 0x00, 0xC4, 0xE0, 0xE7, 0x83, 0x00, 0x00,
+    0x2D, 0x41, 0x2D, 0x41, 0x1F, 0xFF, 0x3B, 0x20, 0x18, 0x7D, 0x1F, 0xFF,
+    0x2D, 0x41, 0x2D, 0x41, 0x00, 0x00, 0xE7, 0x83, 0x3B, 0x20, 0x00, 0x00,
+    0x00, 0x00, 0x3F, 0xFF, 0x20, 0x00, 0x00, 0x00, 0x3F, 0xFF, 0x20, 0x00,
+    0xE7, 0x83, 0x3B, 0x20, 0x20, 0x00, 0xD2, 0xBF, 0x2D, 0x41, 0x20, 0x00,
+    0xC4, 0xE0, 0x18, 0x7D, 0xE0, 0x00, 0x3B, 0x20, 0xE7, 0x83, 0x00, 0x00,
+    0x3B, 0x20, 0xE7, 0x83, 0x1F, 0xFF, 0x3B, 0x20, 0xE7, 0x83, 0x1F, 0xFF,
+    0x40, 0x00, 0x00, 0x00, 0xE0, 0x01, 0xC4, 0xE0, 0x18, 0x7D, 0xE0, 0x01,
+    0xD2, 0xBF, 0x2D, 0x41, 0x00, 0x00, 0xD2, 0xBF, 0x2D, 0x41, 0x00, 0x00,
+    0xC4, 0xE0, 0x18, 0x7D, 0xE0, 0x00, 0x3B, 0x20, 0x18, 0x7D, 0xE0, 0x00,
+    0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x3B, 0x20, 0x18, 0x7D,
+};
+u8 lbColl_CylinderNormals[0x60] = {
+    0x00, 0x00, 0x00, 0x00, 0xFF, 0xC0, 0x00, 0x00, 0x00, 0x18, 0xFF, 0xC5,
+    0x00, 0x00, 0x00, 0x18, 0x00, 0x3B, 0x00, 0x00, 0xFF, 0xD3, 0xFF, 0xD3,
+    0x00, 0x00, 0xFF, 0xE8, 0xFF, 0xC5, 0x00, 0x00, 0x00, 0x2D, 0xFF, 0xD3,
+    0x00, 0x00, 0xFF, 0xC0, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xC5, 0xFF, 0xE8,
+    0x00, 0x00, 0x00, 0x2D, 0x00, 0x2D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40,
+    0x00, 0x00, 0xFF, 0xE8, 0x00, 0x3B, 0x00, 0x00, 0x00, 0x3B, 0xFF, 0xE8,
+    0x00, 0x00, 0xFF, 0xD3, 0x00, 0x2D, 0x00, 0x00, 0xFF, 0xC5, 0x00, 0x18,
+    0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3B, 0x00, 0x18,
+};
+u8 lbColl_CylinderDisplayList[0xA0] = {
+    0x98, 0x00, 0x45, 0x2C, 0x0F, 0x2D, 0x0E, 0x2F, 0x0F, 0x2D, 0x0E, 0x2E,
+    0x0E, 0x24, 0x0B, 0x25, 0x0B, 0x14, 0x05, 0x15, 0x05, 0x08, 0x01, 0x09,
+    0x01, 0x02, 0x00, 0x03, 0x00, 0x06, 0x04, 0x10, 0x04, 0x07, 0x03, 0x11,
+    0x03, 0x05, 0x07, 0x17, 0x07, 0x0F, 0x06, 0x18, 0x06, 0x28, 0x0D, 0x2B,
+    0x0D, 0x29, 0x0C, 0x2A, 0x0C, 0x01, 0x0A, 0x1E, 0x0A, 0x00, 0x09, 0x1F,
+    0x09, 0x0C, 0x02, 0x0E, 0x02, 0x0D, 0x08, 0x1B, 0x08, 0x2C, 0x0F, 0x1B,
+    0x08, 0x2F, 0x0F, 0x1D, 0x08, 0x2F, 0x0F, 0x1C, 0x0F, 0x2E, 0x0E, 0x27,
+    0x0E, 0x25, 0x0B, 0x26, 0x0B, 0x15, 0x05, 0x16, 0x05, 0x09, 0x01, 0x0A,
+    0x01, 0x03, 0x00, 0x04, 0x00, 0x10, 0x04, 0x13, 0x04, 0x11, 0x03, 0x12,
+    0x03, 0x17, 0x07, 0x1A, 0x07, 0x18, 0x06, 0x19, 0x06, 0x2B, 0x0D, 0x23,
+    0x0D, 0x2A, 0x0C, 0x22, 0x0C, 0x1E, 0x0A, 0x21, 0x0A, 0x1F, 0x09, 0x20,
+    0x09, 0x0E, 0x02, 0x0B, 0x02, 0x1B, 0x08, 0x1D, 0x08, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00,
+};
 
 /// .text
 
@@ -118,15 +247,6 @@ int lbColl_80005BB0(HitCapsule* arg0, int arg1)
     return lbAudioAx_80024184(
         *(lbColl_803B9880 + (temp_r0 * 3) + (arg0->sfx_severity)), 127, 64,
         -1);
-}
-
-static inline bool nearzero(float x)
-{
-    if (x < 1e-5F && x > -1e-5F) {
-        return true;
-    } else {
-        return false;
-    }
 }
 
 bool lbColl_80005C44(const Vec3* arg0, const Vec3* arg1, const Vec3* arg2,
@@ -201,7 +321,7 @@ bool lbColl_80005C44(const Vec3* arg0, const Vec3* arg1, const Vec3* arg2,
         float d1_dot_d2 = d1.x * d2_x + d1.y * d2_y + d1.z * d2_z;
         float scale;
 
-        if (nearzero(d1_dot_d1)) {
+        if (approximatelyZero(d1_dot_d1)) {
             scale = 0.0f;
         } else {
             scale = -d1_dot_d2 / d1_dot_d1;
@@ -256,10 +376,10 @@ float lbColl_80005EBC(const Vec3* arg0, const Vec3* arg1, const Vec3* arg2,
     d1_dot_d2 = d1.x * d2.x + d1.y * d2.y + d1.z * d2.z;
 
     scale = -d1_dot_d2 / d1_dot_d1;
-    if (scale > lbColl_804D7A00) {
-        scale = lbColl_804D7A08;
-    } else if (scale < lbColl_804D7A10) {
-        scale = lbColl_804D79F8;
+    if (scale > 1.0) {
+        scale = 1.0F;
+    } else if (scale < 0.0) {
+        scale = 0.0F;
     }
 
     x = d1.x * scale + sp50.x - arg2->x;
@@ -295,10 +415,10 @@ float lbColl_80005FC0(Vec3* arg0, Vec3* arg1, Vec3* arg2, float* arg3)
     d1_dot_d2 = d1.x * d2.x + d1.y * d2.y;
 
     scale = -d1_dot_d2 / d1_dot_d1;
-    if (scale > lbColl_804D7A00) {
-        scale = lbColl_804D7A08;
-    } else if (scale < lbColl_804D7A10) {
-        scale = lbColl_804D79F8;
+    if (scale > 1.0) {
+        scale = 1.0F;
+    } else if (scale < 0.0) {
+        scale = 0.0F;
     }
 
     x = d1.x * scale + sp50.x - arg2->x;
@@ -310,8 +430,8 @@ float lbColl_80005FC0(Vec3* arg0, Vec3* arg1, Vec3* arg2, float* arg3)
 
 static inline bool end(Vec3* a, Vec3* b, float unk_sum)
 {
-    float y = a->y - b->y;
     float x = a->x - b->x;
+    float y = a->y - b->y;
     float z = a->z - b->z;
 
     if (unk_sum * unk_sum < z * z + (x * x + y * y)) {
@@ -329,350 +449,352 @@ bool lbColl_80006094(Vec3* arg0, Vec3* arg1, Vec3* arg2, Vec3* arg3,
         Vec3 arg5_offset;
         float arg1_y;
         float unk_sum = arg6 + arg7;
-        Vec3 vec4 = *arg0;
-        (void) vec4;
-        arg4_offset = vec4;
+
+        PAD_STACK(60);
         {
+            float candidate0_arg5_scl;
+            float candidate1_arg4_scl;
+            float arg3_z;
+            float dot0;
+            float dot1;
+            Vec3 a2;
+            Vec3 d1;
+            Vec3 c3;
+            Vec3 mid;
+            Vec3 b0;
+            Vec3 d2;
+            Vec3 c2;
             Vec3 arg2_copy;
+            Vec3 vec4 = *arg0;
+
+            (void) vec4;
+            arg4_offset = vec4;
             arg2_copy = *arg2;
             (void) arg2_copy;
             arg5_offset = arg2_copy;
-        }
-
-        {
-            float arg1_x = arg1->x;
-            if (arg4_offset.x > arg1_x) {
-                {
-                    float x = arg4_offset.x + unk_sum;
-                    if (x < arg5_offset.x && x < arg3->x) {
-                        return false;
-                    }
-                }
-
-                {
-                    float x = arg1_x - unk_sum;
-                    if (x > arg5_offset.x && x > arg3->x) {
-                        return false;
-                    }
-                }
-
-            } else {
-                {
-                    float x = arg4_offset.x - unk_sum;
-                    if (x > arg5_offset.x && x > arg3->x) {
-                        return false;
-                    }
-                }
-
-                {
-                    float x = arg1_x + unk_sum;
-                    if (x < arg5_offset.x && x < arg3->x) {
-                        return false;
-                    }
-                }
-            }
 
             {
-                if (arg4_offset.y > (arg1_y = arg1->y)) {
+                float arg1_x = arg1->x;
+                if (arg4_offset.x > arg1_x) {
                     {
-                        float upper_bound = arg4_offset.y + unk_sum;
-
-                        if (upper_bound < arg5_offset.y &&
-                            upper_bound < arg3->y)
-                        {
+                        float x = arg4_offset.x + unk_sum;
+                        if (x < arg5_offset.x && x < arg3->x) {
                             return false;
                         }
                     }
 
                     {
-                        float lower_bound = arg1_y - unk_sum;
-
-                        if (lower_bound > arg5_offset.y &&
-                            lower_bound > arg3->y)
-                        {
+                        float x = arg1_x - unk_sum;
+                        if (x > arg5_offset.x && x > arg3->x) {
                             return false;
                         }
                     }
 
                 } else {
                     {
-                        float y = arg4_offset.y - unk_sum;
-                        if (y > arg5_offset.y && y > arg3->y) {
+                        float x = arg4_offset.x - unk_sum;
+                        if (x > arg5_offset.x && x > arg3->x) {
                             return false;
                         }
                     }
 
                     {
-                        float y = arg1_y + unk_sum;
-                        if (y < arg5_offset.y && y < arg3->y) {
+                        float x = arg1_x + unk_sum;
+                        if (x < arg5_offset.x && x < arg3->x) {
                             return false;
                         }
                     }
                 }
-            }
-            {
-                float arg1_z;
-                if (arg4_offset.z > (arg1_z = arg1->z)) {
-                    {
-                        float upper_bound = arg4_offset.z + unk_sum;
-                        if ((upper_bound < arg5_offset.z) &&
-                            (upper_bound < arg3->z))
+
+                {
+                    if (arg4_offset.y > (arg1_y = arg1->y)) {
                         {
-                            return false;
+                            float upper_bound = arg4_offset.y + unk_sum;
+
+                            if (upper_bound < arg5_offset.y &&
+                                upper_bound < arg3->y)
+                            {
+                                return false;
+                            }
                         }
-                    }
-                    {
-                        float lower_bound = arg1_z - unk_sum;
-                        if ((lower_bound > arg5_offset.z) &&
-                            (lower_bound > arg3->z))
+
                         {
-                            return false;
+                            float lower_bound = arg1_y - unk_sum;
+
+                            if (lower_bound > arg5_offset.y &&
+                                lower_bound > arg3->y)
+                            {
+                                return false;
+                            }
                         }
-                    }
-                } else {
-                    {
-                        float lower_bound = arg4_offset.z - unk_sum;
-                        if ((lower_bound > arg5_offset.z) &&
-                            (lower_bound > arg3->z))
+
+                    } else {
                         {
-                            return false;
+                            float y = arg4_offset.y - unk_sum;
+                            if (y > arg5_offset.y && y > arg3->y) {
+                                return false;
+                            }
                         }
-                    }
-                    {
-                        float upper_bound = arg1_z + unk_sum;
-                        if ((upper_bound < arg5_offset.z) &&
-                            (upper_bound < arg3->z))
+
                         {
-                            return false;
+                            float y = arg1_y + unk_sum;
+                            if (y < arg5_offset.y && y < arg3->y) {
+                                return false;
+                            }
                         }
                     }
                 }
                 {
-                    float arg4_scl;
-                    float d1_x;
-                    float d1_y;
-                    float d1_z;
-                    float d2_x;
-                    float d2_y;
-                    float d2_z;
-                    float arg3_z;
-                    float offset_delta_y;
-                    float offset_delta_z;
-                    float offset_delta_x;
-                    float d1_len_sq;
-                    float d2_len_sq;
-                    float d1_dot_d2;
-                    float d2_dot_offset_delta;
-                    float d1_dot_offset_delta;
-                    float denom;
-
-                    d1_y = arg1->y - arg4_offset.y;
-                    d1_z = arg1->z - arg4_offset.z;
-                    d2_y = arg3->y - arg5_offset.y;
-                    offset_delta_y = arg4_offset.y - arg5_offset.y;
-                    d1_x = arg1_x - arg4_offset.x;
-                    d2_x = arg3->x - arg5_offset.x;
-                    {
-                        f32 z = arg3->z;
-                        arg3_z = z;
+                    float arg1_z;
+                    if (arg4_offset.z > (arg1_z = arg1->z)) {
+                        {
+                            float upper_bound = arg4_offset.z + unk_sum;
+                            if ((upper_bound < arg5_offset.z) &&
+                                (upper_bound < arg3->z))
+                            {
+                                return false;
+                            }
+                        }
+                        {
+                            float lower_bound = arg1_z - unk_sum;
+                            if ((lower_bound > arg5_offset.z) &&
+                                (lower_bound > arg3->z))
+                            {
+                                return false;
+                            }
+                        }
+                    } else {
+                        {
+                            float lower_bound = arg4_offset.z - unk_sum;
+                            if ((lower_bound > arg5_offset.z) &&
+                                (lower_bound > arg3->z))
+                            {
+                                return false;
+                            }
+                        }
+                        {
+                            float upper_bound = arg1_z + unk_sum;
+                            if ((upper_bound < arg5_offset.z) &&
+                                (upper_bound < arg3->z))
+                            {
+                                return false;
+                            }
+                        }
                     }
-                    d2_z = arg3_z - arg5_offset.z;
-                    offset_delta_x = arg4_offset.x - arg5_offset.x;
-                    d1_len_sq =
-                        (d1_z * d1_z) + ((d1_x * d1_x) + (d1_y * d1_y));
-                    d2_len_sq =
-                        (d2_z * d2_z) + ((d2_x * d2_x) + (d2_y * d2_y));
-                    d1_dot_d2 =
-                        (d1_z * d2_z) + ((d1_x * d2_x) + (d1_y * d2_y));
-                    offset_delta_z = arg4_offset.z - arg5_offset.z;
-                    d2_dot_offset_delta =
-                        (d2_z * offset_delta_z) +
-                        ((d2_x * offset_delta_x) + (d2_y * offset_delta_y));
-                    d1_dot_offset_delta =
-                        (d1_z * offset_delta_z) +
-                        ((d1_x * offset_delta_x) + (d1_y * offset_delta_y));
-                    denom = (d1_len_sq * d2_len_sq) - (d1_dot_d2 * d1_dot_d2);
-
                     {
-                        float arg5_scl;
-                        if (approximatelyZero(d2_len_sq)) {
-                            if (approximatelyZero(d1_len_sq)) {
-                                arg4_scl = 0.0f;
-                                arg5_scl = 0.0f;
-                            } else {
-                                arg5_scl = 0.0f;
-                                {
-                                    float scale =
-                                        -d1_dot_offset_delta / d1_len_sq;
-                                    arg4_scl = scale;
+                        float arg4_scl;
+                        float d1_x;
+                        float d1_y;
+                        float d1_z;
+                        float d2_x;
+                        float d2_y;
+                        float d2_z;
+                        float offset_delta_y;
+                        float offset_delta_z;
+                        float offset_delta_x;
+                        float d1_len_sq;
+                        float d2_len_sq;
+                        float d1_dot_d2;
+                        float d2_dot_offset_delta;
+                        float d1_dot_offset_delta;
+                        float denom;
 
-                                    if (scale > lbColl_804D7A00) {
-                                        arg4_scl = lbColl_804D7A08;
-                                    } else if (arg4_scl < lbColl_804D7A10) {
-                                        arg4_scl = lbColl_804D79F8;
+                        d1_y = arg1->y - arg4_offset.y;
+                        d1_z = arg1->z - arg4_offset.z;
+                        d2_y = arg3->y - arg5_offset.y;
+                        offset_delta_y = arg4_offset.y - arg5_offset.y;
+                        d1_x = arg1_x - arg4_offset.x;
+                        d2_x = arg3->x - arg5_offset.x;
+                        {
+                            f32 z = arg3->z;
+                            arg3_z = z;
+                        }
+                        d2_z = arg3_z - arg5_offset.z;
+                        offset_delta_x = arg4_offset.x - arg5_offset.x;
+                        d1_len_sq =
+                            (d1_z * d1_z) + ((d1_x * d1_x) + (d1_y * d1_y));
+                        d2_len_sq =
+                            (d2_z * d2_z) + ((d2_x * d2_x) + (d2_y * d2_y));
+                        d1_dot_d2 =
+                            (d1_z * d2_z) + ((d1_x * d2_x) + (d1_y * d2_y));
+                        offset_delta_z = arg4_offset.z - arg5_offset.z;
+                        d2_dot_offset_delta = (d2_z * offset_delta_z) +
+                                              ((d2_x * offset_delta_x) +
+                                               (d2_y * offset_delta_y));
+                        d1_dot_offset_delta = (d1_z * offset_delta_z) +
+                                              ((d1_x * offset_delta_x) +
+                                               (d1_y * offset_delta_y));
+                        denom =
+                            (d1_len_sq * d2_len_sq) - (d1_dot_d2 * d1_dot_d2);
+
+                        {
+                            float arg5_scl;
+                            if (approximatelyZero(d2_len_sq)) {
+                                if (approximatelyZero(d1_len_sq)) {
+                                    arg4_scl = 0.0f;
+                                    arg5_scl = 0.0f;
+                                } else {
+                                    arg5_scl = 0.0f;
+                                    {
+                                        arg4_scl =
+                                            -d1_dot_offset_delta / d1_len_sq;
+
+                                        if (arg4_scl > 1.0) {
+                                            arg4_scl = 1.0F;
+                                        } else if (arg4_scl < 0.0) {
+                                            arg4_scl = 0.0F;
+                                        }
                                     }
                                 }
-                            }
-                        } else {
-                            if (approximatelyZero(denom)) {
-                                float mid_y =
-                                    (lbColl_804D7A18 * d2_y + arg5_offset.y);
-                                float mid_x =
-                                    (lbColl_804D7A18 * d2_x + arg5_offset.x);
-                                float arg4_mid_y = arg4_offset.y - mid_y;
-                                float arg1_mid_y = arg1->y - mid_y;
-                                float mid_z =
-                                    lbColl_804D7A18 * d2_z + arg5_offset.z;
-                                float arg4_mid_x = arg4_offset.x - mid_x;
-                                float arg1_mid_x = arg1_x - mid_x;
-                                float arg4_offset_z = arg4_offset.z - mid_z;
-                                float arg1_mid_z = arg1->z - mid_z;
+                            } else {
+                                if (approximatelyZero(denom)) {
+                                    float arg4_mid_y;
+                                    float arg4_mid_x;
+                                    float arg4_offset_z;
+                                    float arg1_mid_z;
+                                    float arg1_mid_x;
+                                    float arg1_mid_y;
 
-                                // lhs and rhs each the same inline
-                                if ((arg4_offset_z * arg4_offset_z +
-                                     ((arg4_mid_x * arg4_mid_x) +
-                                      (arg4_mid_y * arg4_mid_y))) <
-                                    ((arg1_mid_z * arg1_mid_z) +
-                                     ((arg1_mid_x * arg1_mid_x) +
-                                      (arg1_mid_y * arg1_mid_y))))
-                                {
-                                    float scale;
-                                    Vec3 a2;
-                                    Vec3 d1;
-                                    Vec3 c3;
+                                    mid.y = 0.5 * d2_y + arg5_offset.y;
+                                    mid.x = 0.5 * d2_x + arg5_offset.x;
+                                    arg4_mid_y = arg4_offset.y - mid.y;
+                                    arg1_mid_y = arg1->y - mid.y;
+                                    mid.z = 0.5 * d2_z + arg5_offset.z;
+                                    arg4_mid_x = arg4_offset.x - mid.x;
+                                    arg1_mid_x = arg1_x - mid.x;
+                                    arg4_offset_z = arg4_offset.z - mid.z;
+                                    arg1_mid_z = arg1->z - mid.z;
 
-                                    c3 = arg5_offset;
-                                    arg4_scl = 0.0f;
-                                    d1.x = arg3->x - arg2->x;
-                                    d1.y = arg3->y - arg2->y;
-                                    d1.z = arg3_z - arg2->z;
+                                    // lhs and rhs each the same inline
+                                    if ((arg4_offset_z * arg4_offset_z +
+                                         ((arg4_mid_x * arg4_mid_x) +
+                                          (arg4_mid_y * arg4_mid_y))) <
+                                        ((arg1_mid_z * arg1_mid_z) +
+                                         ((arg1_mid_x * arg1_mid_x) +
+                                          (arg1_mid_y * arg1_mid_y))))
                                     {
-                                        float dot;
-
-                                        a2 = vec4;
-                                        dot = (d1.z * (c3.z - a2.z)) +
-                                              ((d1.x * (c3.x - a2.x)) +
-                                               (d1.y * (c3.y - a2.y)));
-                                        scale =
-                                            -dot /
-                                            ((d1.z * d1.z) +
-                                             ((d1.x * d1.x) + (d1.y * d1.y)));
-                                    }
-                                    if (scale > lbColl_804D7A00) {
-                                        scale = lbColl_804D7A08;
-                                    } else if (scale < lbColl_804D7A10) {
-                                        scale = lbColl_804D79F8;
-                                    }
-                                    arg5_scl = scale;
-                                } else {
-                                    Vec3 b0;
-                                    Vec3 d1;
-                                    Vec3 c2;
-
-                                    c2 = arg5_offset;
-                                    arg4_scl = 1.0f;
-                                    d1.x = arg3->x - arg2->x;
-                                    d1.y = arg3->y - arg2->y;
-                                    d1.z = arg3_z - arg2->z;
-                                    {
-                                        float dot;
                                         float scale;
 
-                                        b0 = *arg1;
-                                        dot = (d1.z * (c2.z - b0.z)) +
-                                              ((d1.x * (c2.x - b0.x)) +
-                                               (d1.y * (c2.y - b0.y)));
-                                        scale =
-                                            -dot /
-                                            ((d1.z * d1.z) +
-                                             ((d1.x * d1.x) + (d1.y * d1.y)));
-
-                                        if (scale > lbColl_804D7A00) {
-                                            scale = lbColl_804D7A08;
-                                        } else if (scale < lbColl_804D7A10) {
-                                            scale = lbColl_804D79F8;
-                                        }
-
-                                        arg5_scl = scale;
-                                    }
-                                }
-                            } else {
-                                float unclamped_arg4_scl =
-                                    ((d1_dot_d2 * d2_dot_offset_delta) -
-                                     (d2_len_sq * d1_dot_offset_delta)) /
-                                    denom;
-                                arg5_scl =
-                                    ((d1_len_sq * d2_dot_offset_delta) -
-                                     (d1_dot_d2 * d1_dot_offset_delta)) /
-                                    denom;
-                                arg4_scl = unclamped_arg4_scl;
-                                if (unclamped_arg4_scl > lbColl_804D7A00 ||
-                                    arg4_scl < lbColl_804D7A10 ||
-                                    arg5_scl > lbColl_804D7A00 ||
-                                    arg5_scl < lbColl_804D7A10)
-                                {
-                                    float candidate0_dist_sq;
-                                    float candidate0_scale;
-                                    float candidate1_dist_sq;
-                                    float spA4;
-
-                                    if (arg4_scl < lbColl_804D7A10) {
-                                        candidate0_scale = lbColl_804D79F8;
-                                        candidate0_dist_sq = lbColl_80005EBC(
-                                            arg2, arg3, arg0, &spA4);
-                                    } else {
-                                        candidate0_scale = lbColl_804D7A08;
-                                        candidate0_dist_sq = lbColl_80005EBC(
-                                            arg2, arg3, arg1, &spA4);
-                                    }
-
-                                    {
-                                        float spA0;
-                                        if (arg5_scl < lbColl_804D7A10) {
-                                            arg5_scl = lbColl_804D79F8;
-                                            candidate1_dist_sq =
-                                                lbColl_80005EBC(arg0, arg1,
-                                                                arg2, &spA0);
-                                        } else {
-                                            float result;
-                                            arg5_scl = lbColl_804D7A08;
-                                            result = lbColl_80005EBC(
-                                                arg0, arg1, arg3, &spA0);
-                                            candidate1_dist_sq = result;
-                                        }
-
-                                        if (candidate0_dist_sq <
-                                            candidate1_dist_sq)
+                                        c3 = arg5_offset;
+                                        arg4_scl = 0.0f;
+                                        d1.x = arg3->x - arg2->x;
+                                        d1.y = arg3->y - arg2->y;
+                                        d1.z = arg3_z - arg2->z;
                                         {
-                                            arg4_scl = candidate0_scale;
-                                            arg5_scl = spA4;
+                                            a2 = vec4;
+                                            dot0 = (d1.z * (c3.z - a2.z)) +
+                                                   ((d1.x * (c3.x - a2.x)) +
+                                                    (d1.y * (c3.y - a2.y)));
+                                            scale = -dot0 / ((d1.z * d1.z) +
+                                                             ((d1.x * d1.x) +
+                                                              (d1.y * d1.y)));
+                                        }
+                                        if (scale > 1.0) {
+                                            scale = 1.0F;
+                                        } else if (scale < 0.0) {
+                                            scale = 0.0F;
+                                        }
+                                        arg5_scl = scale;
+                                    } else {
+                                        c2 = arg5_offset;
+                                        arg4_scl = 1.0f;
+                                        d2.x = arg3->x - arg2->x;
+                                        d2.y = arg3->y - arg2->y;
+                                        d2.z = arg3_z - arg2->z;
+                                        {
+                                            float scale;
+
+                                            b0 = *arg1;
+                                            dot1 = (d2.z * (c2.z - b0.z)) +
+                                                   ((d2.x * (c2.x - b0.x)) +
+                                                    (d2.y * (c2.y - b0.y)));
+                                            scale = -dot1 / ((d2.z * d2.z) +
+                                                             ((d2.x * d2.x) +
+                                                              (d2.y * d2.y)));
+
+                                            if (scale > 1.0) {
+                                                scale = 1.0F;
+                                            } else if (scale < 0.0) {
+                                                scale = 0.0F;
+                                            }
+
+                                            arg5_scl = scale;
+                                        }
+                                    }
+                                } else {
+                                    arg4_scl =
+                                        ((d1_dot_d2 * d2_dot_offset_delta) -
+                                         (d2_len_sq * d1_dot_offset_delta)) /
+                                        denom;
+                                    arg5_scl =
+                                        ((d1_len_sq * d2_dot_offset_delta) -
+                                         (d1_dot_d2 * d1_dot_offset_delta)) /
+                                        denom;
+                                    if (arg4_scl > 1.0 || arg4_scl < 0.0 ||
+                                        arg5_scl > 1.0 || arg5_scl < 0.0)
+                                    {
+                                        float candidate0_dist_sq;
+                                        float candidate0_scale;
+                                        float candidate1_dist_sq;
+
+                                        if (arg4_scl < 0.0) {
+                                            candidate0_scale = 0.0F;
+                                            {
+                                                float result = lbColl_80005EBC(
+                                                    arg2, arg3, arg0,
+                                                    &candidate0_arg5_scl);
+                                                candidate0_dist_sq = result;
+                                            }
                                         } else {
-                                            arg4_scl = spA0;
+                                            candidate0_scale = 1.0F;
+                                            candidate0_dist_sq =
+                                                lbColl_80005EBC(
+                                                    arg2, arg3, arg1,
+                                                    &candidate0_arg5_scl);
+                                        }
+
+                                        {
+                                            if (arg5_scl < 0.0) {
+                                                arg5_scl = 0.0F;
+                                                candidate1_dist_sq =
+                                                    lbColl_80005EBC(
+                                                        arg0, arg1, arg2,
+                                                        &candidate1_arg4_scl);
+                                            } else {
+                                                arg5_scl = 1.0F;
+                                                candidate1_dist_sq =
+                                                    lbColl_80005EBC(
+                                                        arg0, arg1, arg3,
+                                                        &candidate1_arg4_scl);
+                                            }
+
+                                            if (candidate0_dist_sq <
+                                                candidate1_dist_sq)
+                                            {
+                                                arg4_scl = candidate0_scale;
+                                                arg5_scl = candidate0_arg5_scl;
+                                            } else {
+                                                arg4_scl = candidate1_arg4_scl;
+                                            }
                                         }
                                     }
                                 }
                             }
+
+                            arg4->x = d1_x * arg4_scl + arg4_offset.x;
+                            arg4->y = d1_y * arg4_scl + arg4_offset.y;
+                            arg4->z = d1_z * arg4_scl + arg4_offset.z;
+
+                            arg5->x = d2_x * arg5_scl + arg5_offset.x;
+                            arg5->y = d2_y * arg5_scl + arg5_offset.y;
+                            arg5->z = d2_z * arg5_scl + arg5_offset.z;
                         }
-
-                        arg4->x = d1_x * arg4_scl + arg4_offset.x;
-                        arg4->y = d1_y * arg4_scl + arg4_offset.y;
-                        arg4->z = d1_z * arg4_scl + arg4_offset.z;
-
-                        arg5->x = d2_x * arg5_scl + arg5_offset.x;
-                        arg5->y = d2_y * arg5_scl + arg5_offset.y;
-                        arg5->z = d2_z * arg5_scl + arg5_offset.z;
                     }
+                    return end(arg4, arg5, unk_sum);
                 }
-                PAD_STACK(72);
-                return end(arg4, arg5, unk_sum);
             }
         }
     }
-}
-
-static inline float lbColl_Dot2(float ax, float ay, float bx, float by)
-{
-    return ax * bx + ay * by;
 }
 
 static inline float lbColl_GetY(Vec3* v)
@@ -680,33 +802,53 @@ static inline float lbColl_GetY(Vec3* v)
     return v->y;
 }
 
-bool lbColl_800067F8(Vec3* a, Vec3* b, Vec3* c, Vec3* d, Vec3* e, Vec3* f,
-                     float p, float q, float r)
+static inline float lbColl_DifferenceY(Vec3* a, Vec3* b)
 {
-    float diff_dc_x;
-    float diff_ac_x;
-    float diff_dc_y;
-    float d_y;
-    float diff_ba_y;
-    float sqdist2_dc;
-    float d_x;
+    return a->y - b->y;
+}
+
+bool lbColl_800067F8(Vec3* a, Vec3* b, Vec3* c, Vec3* d, Vec3* e, Vec3* f,
+                     float p, float q)
+{
     Vec3 a1;
-    float diff_ba_x;
-    float sqdist2_ba;
     Vec3 c1;
+    float diff_ac_x;
+    float d_y;
+    float sqdist2_dc;
+    float dot2_diff_ba_dc;
+    float d_x;
+    float sqdist2_ba;
     float dot2_diff_dc_ac;
     float dot2_diff_ba_ac;
     float determinant;
+    float c1_y;
     float sum_pq = p + q;
-    Vec3 a0;
 
-    PAD_STACK(48);
+    float distance_sq;
+    Vec2 diff_ba;
+    Vec2 diff_dc;
+    PAD_STACK(28);
 
-    a0 = *a;
-    (void) a0;
-    a1 = a0;
     {
+        float dot0;
+        float dot1;
+        float out0;
+        float out1;
+        float dot_squared;
+        float y_product;
+        float diff_ac_y;
+        Vec3 a2;
+        Vec3 d1;
+        Vec3 c3;
+        Vec3 mid;
+        Vec3 b0;
+        Vec3 d2;
+        Vec3 c2;
         Vec3 c0;
+        Vec3 a0 = *a;
+
+        (void) a0;
+        a1 = a0;
 
         c0 = *c;
         (void) c0;
@@ -748,20 +890,17 @@ bool lbColl_800067F8(Vec3* a, Vec3* b, Vec3* c, Vec3* d, Vec3* e, Vec3* f,
 
                 {
                     float a1_y = a1.y;
-                    float loaded_b_y = b->y;
-                    float b_y = loaded_b_y;
+                    float b_y = b->y;
                     if (a1_y > b_y) {
                         {
-                            float y;
-                            y = a1_y;
-                            y += sum_pq;
+                            float y = a1_y + sum_pq;
                             if (y < c1.y && y < d->y) {
                                 return false;
                             }
                         }
                         {
                             float y = b_y - sum_pq;
-                            if (c1.y < y && y > d->y) {
+                            if (y > c1.y && y > d->y) {
                                 return false;
                             }
                         }
@@ -782,173 +921,149 @@ bool lbColl_800067F8(Vec3* a, Vec3* b, Vec3* c, Vec3* d, Vec3* e, Vec3* f,
                     }
 
                     {
-                        float dot2_diff_ba_dc;
-                        float diff_ac_y;
-                        diff_ba_y = b_y - a1_y;
+                        c1_y = c1.y;
                         d_y = lbColl_GetY(d);
-                        diff_ac_y = a1_y - c1.y;
-                        diff_dc_y = d_y - c1.y;
-                        diff_ba_x = b_x - a1.x;
-                        {
-                            float loaded_d_x = d->x;
-                            d_x = loaded_d_x;
-                        }
-                        diff_dc_x = d_x - c1.x;
+                        diff_ac_y = lbColl_DifferenceY(&a1, &c1);
+                        d_x = d->x;
 
-                        dot2_diff_ba_dc = lbColl_Dot2(diff_ba_x, diff_ba_y,
-                                                      diff_dc_x, diff_dc_y);
+                        diff_ba.x = b_x - a1.x;
+                        diff_ba.y = b_y - a1_y;
+                        diff_dc.x = d_x - c1.x;
+                        diff_dc.y = d_y - c1_y;
 
-                        {
-                            float dist2_dc =
-                                diff_dc_x * diff_dc_x + diff_dc_y * diff_dc_y;
-                            sqdist2_dc = dist2_dc;
-                        }
                         sqdist2_ba =
-                            diff_ba_x * diff_ba_x + diff_ba_y * diff_ba_y;
+                            diff_ba.x * diff_ba.x + diff_ba.y * diff_ba.y;
+                        sqdist2_dc =
+                            diff_dc.x * diff_dc.x + diff_dc.y * diff_dc.y;
+                        dot2_diff_ba_dc =
+                            diff_ba.x * diff_dc.x + diff_ba.y * diff_dc.y;
                         diff_ac_x = a1.x - c1.x;
 
                         dot2_diff_dc_ac =
-                            diff_dc_x * diff_ac_x + diff_dc_y * diff_ac_y;
-
-                        dot2_diff_ba_ac =
-                            diff_ba_x * diff_ac_x + diff_ba_y * diff_ac_y;
+                            diff_dc.x * diff_ac_x + diff_dc.y * diff_ac_y;
 
                         {
-                            float lengths_product = sqdist2_ba * sqdist2_dc;
-                            determinant = lengths_product -
-                                          dot2_diff_ba_dc * dot2_diff_ba_dc;
+                            y_product = diff_ba.y * diff_ac_y;
+                            dot2_diff_ba_ac =
+                                diff_ba.x * diff_ac_x + y_product;
+                        }
+
+                        {
+                            dot_squared = dot2_diff_ba_dc * dot2_diff_ba_dc;
+                            determinant =
+                                sqdist2_ba * sqdist2_dc - dot_squared;
                         }
 
                         {
                             float scl_e;
                             float scl_f;
-                            float out1;
                             if (approximatelyZero(sqdist2_dc)) {
                                 if (approximatelyZero(sqdist2_ba)) {
                                     scl_e = 0.0f;
                                     scl_f = 0.0f;
                                 } else {
-                                    float temp_f1_2;
                                     scl_f = 0.0f;
-                                    temp_f1_2 = -dot2_diff_ba_ac / sqdist2_ba;
-                                    scl_e = temp_f1_2;
-                                    if (temp_f1_2 > lbColl_804D7A00) {
-                                        scl_e = lbColl_804D7A08;
-                                    } else if (scl_e < lbColl_804D7A10) {
-                                        scl_e = lbColl_804D79F8;
+                                    scl_e = -dot2_diff_ba_ac / sqdist2_ba;
+                                    if (scl_e > 1.0) {
+                                        scl_e = 1.0F;
+                                    } else if (scl_e < 0.0) {
+                                        scl_e = 0.0F;
                                     }
                                 }
                             } else if (approximatelyZero(determinant)) {
-                                float mid_y =
-                                    lbColl_804D7A18 * diff_dc_y + c1.y;
-                                float mid_x =
-                                    lbColl_804D7A18 * diff_dc_x + c1.x;
-                                float a_mid_y = a1_y - mid_y;
-                                float b_mid_y = b_y - mid_y;
+                                float a_mid_y;
+                                float b_mid_y;
+
+                                mid.y = 0.5 * diff_dc.y + c1_y;
+                                mid.x = 0.5 * diff_dc.x + c1.x;
+                                a_mid_y = a1_y - mid.y;
+                                b_mid_y = b_y - mid.y;
                                 {
-                                    float a_mid_x = a1.x - mid_x;
-                                    float b_mid_x = b_x - mid_x;
+                                    float a_mid_x = a1.x - mid.x;
+                                    float b_mid_x = b_x - mid.x;
                                     if ((a_mid_x * a_mid_x +
                                          a_mid_y * a_mid_y) <
                                         (b_mid_x * b_mid_x +
                                          b_mid_y * b_mid_y))
                                     {
                                         float scale;
-                                        Vec3 a2;
-                                        Vec3 delta;
-                                        Vec3 c3;
 
                                         c3 = c0;
                                         scl_e = 0.0f;
-                                        delta.x = d_x - c->x;
-                                        delta.y = d_y - c->y;
-                                        delta.z = d->z - c->z;
+                                        d1.x = d_x - c->x;
+                                        d1.y = d_y - c->y;
+                                        d1.z = d->z - c->z;
                                         {
-                                            float dot;
-
                                             a2 = a0;
-                                            dot = delta.z * (c3.z - a2.z) +
-                                                  ((delta.x * (c3.x - a2.x)) +
-                                                   (delta.y * (c3.y - a2.y)));
-                                            scale =
-                                                -dot / ((delta.z * delta.z) +
-                                                        ((delta.x * delta.x) +
-                                                         (delta.y * delta.y)));
+                                            dot0 = d1.z * (c3.z - a2.z) +
+                                                   ((d1.x * (c3.x - a2.x)) +
+                                                    (d1.y * (c3.y - a2.y)));
+                                            scale = -dot0 / ((d1.z * d1.z) +
+                                                             ((d1.x * d1.x) +
+                                                              (d1.y * d1.y)));
                                         }
-                                        if (scale > lbColl_804D7A00) {
-                                            scale = lbColl_804D7A08;
-                                        } else if (scale < lbColl_804D7A10) {
-                                            scale = lbColl_804D79F8;
+                                        if (scale > 1.0) {
+                                            scale = 1.0F;
+                                        } else if (scale < 0.0) {
+                                            scale = 0.0F;
                                         }
                                         scl_f = scale;
                                     } else {
-                                        Vec3 delta;
-                                        Vec3 c2;
-
                                         c2 = c0;
                                         scl_e = 1.0f;
-                                        delta.x = d_x - c->x;
-                                        delta.y = d_y - c->y;
-                                        delta.z = d->z - c->z;
+                                        d2.x = d_x - c->x;
+                                        d2.y = d_y - c->y;
+                                        d2.z = d->z - c->z;
                                         {
-                                            Vec3 b0;
-                                            float dot;
                                             float scale;
 
                                             b0 = *b;
-                                            dot = delta.z * (c2.z - b0.z) +
-                                                  ((delta.x * (c2.x - b0.x)) +
-                                                   (delta.y * (c2.y - b0.y)));
-                                            scale =
-                                                -dot / ((delta.z * delta.z) +
-                                                        ((delta.x * delta.x) +
-                                                         (delta.y * delta.y)));
-                                            if (scale > lbColl_804D7A00) {
-                                                scale = lbColl_804D7A08;
-                                            } else if (scale < lbColl_804D7A10)
-                                            {
-                                                scale = lbColl_804D79F8;
+                                            dot1 = d2.z * (c2.z - b0.z) +
+                                                   ((d2.x * (c2.x - b0.x)) +
+                                                    (d2.y * (c2.y - b0.y)));
+                                            scale = -dot1 / ((d2.z * d2.z) +
+                                                             ((d2.x * d2.x) +
+                                                              (d2.y * d2.y)));
+                                            if (scale > 1.0) {
+                                                scale = 1.0F;
+                                            } else if (scale < 0.0) {
+                                                scale = 0.0F;
                                             }
                                             scl_f = scale;
                                         }
                                     }
                                 }
                             } else {
-                                float temp_f1_3 =
-                                    ((dot2_diff_ba_dc * dot2_diff_dc_ac) -
-                                     (sqdist2_dc * dot2_diff_ba_ac)) /
-                                    determinant;
+                                scl_e = ((dot2_diff_ba_dc * dot2_diff_dc_ac) -
+                                         (sqdist2_dc * dot2_diff_ba_ac)) /
+                                        determinant;
                                 scl_f = ((sqdist2_ba * dot2_diff_dc_ac) -
                                          (dot2_diff_ba_dc * dot2_diff_ba_ac)) /
                                         determinant;
-                                scl_e = temp_f1_3;
-                                if ((temp_f1_3 > lbColl_804D7A00) ||
-                                    (scl_e < lbColl_804D7A10) ||
-                                    (scl_f > lbColl_804D7A00) ||
-                                    (scl_f < lbColl_804D7A10))
+                                if ((scl_e > 1.0) || (scl_e < 0.0) ||
+                                    (scl_f > 1.0) || (scl_f < 0.0))
                                 {
-                                    float out0;
                                     float result0;
                                     float temp_scl_e;
                                     {
-                                        if (scl_e < lbColl_804D7A10) {
-                                            temp_scl_e = lbColl_804D79F8;
+                                        if (scl_e < 0.0) {
+                                            temp_scl_e = 0.0F;
                                             result0 = lbColl_80005FC0(c, d, a,
                                                                       &out0);
                                         } else {
-                                            temp_scl_e = lbColl_804D7A08;
+                                            temp_scl_e = 1.0F;
                                             result0 = lbColl_80005FC0(c, d, b,
                                                                       &out0);
                                         }
                                     }
                                     {
                                         float result1;
-                                        if (scl_f < lbColl_804D7A10) {
-                                            scl_f = lbColl_804D79F8;
+                                        if (scl_f < 0.0) {
+                                            scl_f = 0.0F;
                                             result1 = lbColl_80005FC0(a, b, c,
                                                                       &out1);
                                         } else {
-                                            scl_f = lbColl_804D7A08;
+                                            scl_f = 1.0F;
                                             result1 = lbColl_80005FC0(a, b, d,
                                                                       &out1);
                                         }
@@ -963,12 +1078,12 @@ bool lbColl_800067F8(Vec3* a, Vec3* b, Vec3* c, Vec3* d, Vec3* e, Vec3* f,
                                 }
                             }
 
-                            e->x = diff_ba_x * scl_e + a1.x;
-                            e->y = diff_ba_y * scl_e + a1_y;
+                            e->x = diff_ba.x * scl_e + a1.x;
+                            e->y = diff_ba.y * scl_e + a1_y;
                             e->z = 0.0f;
 
-                            f->x = diff_dc_x * scl_f + c1.x;
-                            f->y = diff_dc_y * scl_f + c1.y;
+                            f->x = diff_dc.x * scl_f + c1.x;
+                            f->y = diff_dc.y * scl_f + c1_y;
                             f->z = 0.0f;
                         }
                     }
@@ -977,13 +1092,10 @@ bool lbColl_800067F8(Vec3* a, Vec3* b, Vec3* c, Vec3* d, Vec3* e, Vec3* f,
         }
     }
     {
-        float diff_ef_y;
-        float diff_ef_x;
-        diff_ef_y = e->y - f->y;
-        diff_ef_x = e->x;
-        diff_ef_x -= f->x;
-        if (sum_pq * sum_pq < diff_ef_x * diff_ef_x + (diff_ef_y * diff_ef_y))
-        {
+        float x = e->x - f->x;
+        float y = e->y - f->y;
+        distance_sq = x * x + y * y;
+        if (sum_pq * sum_pq < distance_sq) {
             return false;
         }
         return true;
@@ -1013,87 +1125,44 @@ bool lbColl_80006E58(Vec3* hit_start, Vec3* hit_end, Vec3* hurt_start,
                      float* out_overlap, float hit_radius, float hurt_radius,
                      float broadphase_scale)
 {
-    float hit_end_min_z;
-    float closest_delta_x;
-    float hit_start_mid_x;
-    float local_delta_x;
-    float hurt_mid_z;
     Vec3 hit_start_copy;
     Vec3 hurt_start_copy;
     Vec3 hit_delta;
-    u8 operand_pad[4];
-    float start_delta_z;
-    float hit_start_dot;
+    Vec3 axis;
+    Vec3 offset;
+    Vec3 midpoint;
+    Vec3 separation;
     float scaled_hurt_radius;
-    float hurt_mid_x;
-    float hurt_mid_y;
+    float hit_start_dot;
+    float hit_len_sq;
     float hurt_start_dot;
-    float hit_end_mid_y;
-    float closest_denom;
-    float projected_hit_param;
     float local_dist_sq;
     float allowed_distance;
     float hurt_closest_x;
-    float hurt_closest_y;
     float hurt_end_x;
-    float hit_start_mid_y;
-    float hit_param_candidate;
-    float closest_delta_y;
+    float hurt_closest_y;
     float closest_dist_sq;
-    float local_delta_y;
-    float start_delta_x;
-    float start_delta_y;
-    Mtx inv_hurt_mtx;
-    float hurt_delta_x;
-    float hit_start_max_x;
-    float hit_end_min_x;
-    float hit_start_min_x;
-    float hit_end_max_x;
-    float hit_start_mid_z;
-    float closest_delta_z;
-    float local_delta_z;
+    float hurt_param_from_hit_start;
+    float closest_denom;
     float contact_lerp;
     float broadphase_radius;
-    float hit_end_mid_z;
-    float hit_start_max_y;
-    float hit_end_min_y;
-    float hit_start_min_y;
-    float hit_end_max_y;
+    float hit_end_x;
+    float hurt_end_y;
+    float hit_start_y;
+    float hurt_closest_z;
+    float hit_start_z;
+    float hurt_end_z;
     float hurt_len_sq;
-    float hit_end_max_z;
+    float hit_param;
+    float hurt_param;
+    float hurt_param_from_hit_end;
+    float segment_dot;
     float candidate_hurt_param;
     float candidate_hit_param;
-    float hit_end_x;
-    float hit_len_sq;
-    float hit_end_mid_x;
-    float hit_end_y;
-    float hit_start_max_z;
-    float hit_start_min_z;
-    float hurt_closest_z;
-    float hit_end_z;
-    float segment_dot;
-    float hurt_end_y;
-    float hit_param;
-    float local_dist;
-    float hurt_param;
-    float hurt_param_from_hit_start;
-    float hurt_param_from_hit_end;
-    float closest_dist;
-    float hurt_end_z;
-    f64 local_rsqrt_estimate;
-    f64 local_rsqrt_step1;
-    f64 local_rsqrt_step2;
-    f64 closest_rsqrt_estimate;
-    f64 closest_rsqrt_step1;
-    f64 closest_rsqrt_step2;
-    s32 is_hurt_segment_degenerate;
-    s32 is_hit_segment_degenerate;
-    s32 is_parallel;
-    s32 is_zero_distance;
-    float hurt_delta_z;
-    float hurt_delta_y;
-    PAD_STACK(52);
-
+    Mtx inv_hurt_mtx;
+    float hurt_start_y;
+    float hurt_start_z;
+    PAD_STACK(4);
     // Fast reject when the expanded hit segment AABB misses both hurt
     // endpoints.
     broadphase_radius = (hurt_radius * broadphase_scale) + hit_radius;
@@ -1101,185 +1170,141 @@ bool lbColl_80006E58(Vec3* hit_start, Vec3* hit_end, Vec3* hurt_start,
     hurt_start_copy = *hurt_start;
     hit_end_x = hit_end->x;
     if (hit_start_copy.x > hit_end_x) {
-        hit_start_max_x = hit_start_copy.x + broadphase_radius;
-        if ((hit_start_max_x < hurt_start_copy.x) &&
-            (hit_start_max_x < hurt_end->x))
-        {
-            return 0;
+        float bound = hit_start_copy.x + broadphase_radius;
+        if (bound < hurt_start_copy.x && bound < hurt_end->x) {
+            return false;
         }
-        hit_end_min_x = hit_end_x - broadphase_radius;
-        if ((hit_end_min_x > hurt_start_copy.x) &&
-            (hit_end_min_x > hurt_end->x))
-        {
-            return 0;
+        bound = hit_end_x - broadphase_radius;
+        if (bound > hurt_start_copy.x && bound > hurt_end->x) {
+            return false;
         }
-        goto block_13;
-    }
-    hit_start_min_x = hit_start_copy.x - broadphase_radius;
-    if ((hit_start_min_x > hurt_start_copy.x) &&
-        (hit_start_min_x > hurt_end->x))
-    {
-        return 0;
-    }
-    hit_end_max_x = hit_end_x + broadphase_radius;
-    if ((hit_end_max_x < hurt_start_copy.x) && (hit_end_max_x < hurt_end->x)) {
-        return 0;
-    }
-block_13:
-    if (hit_start_copy.y > (hit_end_y = hit_end->y)) {
-        hit_start_max_y = hit_start_copy.y + broadphase_radius;
-        if ((hit_start_max_y < hurt_start_copy.y) &&
-            (hit_start_max_y < hurt_end->y))
-        {
-            return 0;
+    } else {
+        float bound = hit_start_copy.x - broadphase_radius;
+        if (bound > hurt_start_copy.x && bound > hurt_end->x) {
+            return false;
         }
-        hit_end_min_y = hit_end_y - broadphase_radius;
-        if ((hit_end_min_y > hurt_start_copy.y) &&
-            (hit_end_min_y > hurt_end->y))
-        {
-            return 0;
+        bound = hit_end_x + broadphase_radius;
+        if (bound < hurt_start_copy.x && bound < hurt_end->x) {
+            return false;
         }
-        goto block_26;
     }
-    hit_start_min_y = hit_start_copy.y - broadphase_radius;
-    if ((hit_start_min_y > hurt_start_copy.y) &&
-        (hit_start_min_y > hurt_end->y))
-    {
-        return 0;
-    }
-    hit_end_max_y = hit_end_y + broadphase_radius;
-    if ((hit_end_max_y < hurt_start_copy.y) && (hit_end_max_y < hurt_end->y)) {
-        return 0;
-    }
-block_26:
-    if (hit_start_copy.z > (hit_end_z = hit_end->z)) {
-        hit_start_max_z = hit_start_copy.z + broadphase_radius;
-        if ((hit_start_max_z < hurt_start_copy.z) &&
-            (hit_start_max_z < hurt_end->z))
-        {
-            return 0;
+    hit_start_y = hit_start_copy.y;
+    if (hit_start_y > hit_end->y) {
+        float bound = hit_start_y + broadphase_radius;
+        if (bound < hurt_start_copy.y && bound < hurt_end->y) {
+            return false;
         }
-        hit_end_min_z = hit_end_z - broadphase_radius;
-        if ((hit_end_min_z > hurt_start_copy.z) &&
-            (hit_end_min_z > hurt_end->z))
-        {
-            return 0;
+        bound = hit_end->y - broadphase_radius;
+        if (bound > hurt_start_copy.y && bound > hurt_end->y) {
+            return false;
         }
-        goto block_39;
+    } else {
+        float bound = hit_start_y - broadphase_radius;
+        if (bound > hurt_start_copy.y && bound > hurt_end->y) {
+            return false;
+        }
+        bound = hit_end->y + broadphase_radius;
+        if (bound < hurt_start_copy.y && bound < hurt_end->y) {
+            return false;
+        }
     }
-    hit_start_min_z = hit_start_copy.z - broadphase_radius;
-    if ((hit_start_min_z > hurt_start_copy.z) &&
-        (hit_start_min_z > hurt_end->z))
-    {
-        return 0;
+    hit_start_z = hit_start_copy.z;
+    if (hit_start_z > hit_end->z) {
+        float bound = hit_start_z + broadphase_radius;
+        if (bound < hurt_start_copy.z && bound < hurt_end->z) {
+            return false;
+        }
+        bound = hit_end->z - broadphase_radius;
+        if (bound > hurt_start_copy.z && bound > hurt_end->z) {
+            return false;
+        }
+    } else {
+        float bound = hit_start_z - broadphase_radius;
+        if (bound > hurt_start_copy.z && bound > hurt_end->z) {
+            return false;
+        }
+        bound = hit_end->z;
+        bound += broadphase_radius;
+        if (bound < hurt_start_copy.z && bound < hurt_end->z) {
+            return false;
+        }
     }
-    hit_end_max_z = hit_end_z;
-    hit_end_max_z += broadphase_radius;
-    if ((hit_end_max_z < hurt_start_copy.z) && (hit_end_max_z < hurt_end->z)) {
-        return 0;
-    }
-block_39:
     // Solve closest points between the two segment axes.
     hit_delta.x = hit_end_x - hit_start_copy.x;
     hit_delta.y = hit_end->y - hit_start_copy.y;
     hit_delta.z = hit_end->z - hit_start_copy.z;
-    hurt_end_y = hurt_end->y;
-    (void) hurt_end_y;
-    start_delta_y = hit_start_copy.y - hurt_start_copy.y;
-    hurt_delta_y = hurt_end_y - hurt_start_copy.y;
     hurt_end_x = hurt_end->x;
-    (void) hurt_end_x;
-    hurt_delta_x = hurt_end_x - hurt_start_copy.x;
-    segment_dot = hit_delta.y * hurt_delta_y;
-    hurt_len_sq = hurt_delta_y * hurt_delta_y;
-    hit_start_mid_x = hit_delta.x * hit_delta.x;
-    hit_start_mid_y = hit_delta.y * hit_delta.y;
+    axis.x = hurt_end_x - (offset.x = hurt_start_copy.x);
+    hurt_end_y = hurt_end->y;
+    hurt_start_y = hurt_start_copy.y;
+    axis.y = hurt_end_y - hurt_start_y;
     hurt_end_z = hurt_end->z;
-    (void) hurt_end_z;
-    start_delta_x = hit_start_copy.x - hurt_start_copy.x;
-    segment_dot = (hit_delta.x * hurt_delta_x) + segment_dot;
-    hurt_delta_z = hurt_end_z - hurt_start_copy.z;
-    /* Cache 1.0 constant in a callee-save to avoid reloading it across the
-     * several `hit_param = 1.0` / `hurt_param = 1.0` branches below. The
-     * variable name is a borrow from the unused-after-broadphase-rejection
-     * slot. */
-    hit_start_min_z = lbColl_804D7A08;
-    hurt_len_sq = (hurt_delta_x * hurt_delta_x) + hurt_len_sq;
-    segment_dot = (hit_delta.z * hurt_delta_z) + segment_dot;
-    hurt_len_sq = (hurt_delta_z * hurt_delta_z) + hurt_len_sq;
-    hit_start_mid_z = hit_delta.z * hit_delta.z;
-    start_delta_z = hit_start_copy.z - hurt_start_copy.z;
-    hit_len_sq = hit_start_mid_z + (hit_start_mid_x + hit_start_mid_y);
-    hit_start_dot = hit_delta.y * start_delta_y;
+    hurt_start_z = hurt_start_copy.z;
+    axis.z = hurt_end_z - hurt_start_z;
+    midpoint.y = hit_delta.y;
+    separation.y = midpoint.y * midpoint.y;
+    separation.x = hit_delta.x * hit_delta.x;
     {
-        float hit_start_dot_x = hit_delta.x * start_delta_x;
-        hit_start_dot = hit_start_dot_x + hit_start_dot;
+        PAD_STACK(4);
+        separation.z = hit_delta.z * hit_delta.z;
     }
+    hit_len_sq = separation.z + (separation.x + separation.y);
+    offset.x = hit_start_copy.x - offset.x;
+    offset.y = hit_start_copy.y - hurt_start_y;
+    (void) hurt_end_z;
+    offset.z = hit_start_copy.z - hurt_start_z;
     hurt_start_dot =
-        (hurt_delta_y * start_delta_y) + (hurt_delta_x * start_delta_x);
-    hit_start_dot = (hit_delta.z * start_delta_z) + hit_start_dot;
-    hurt_start_dot = (hurt_delta_z * start_delta_z) + hurt_start_dot;
-    closest_denom = (hit_len_sq * hurt_len_sq) - (segment_dot * segment_dot);
-    if ((hurt_len_sq < lbColl_804D79F0) && (hurt_len_sq > lbColl_804D79F4)) {
-        is_hurt_segment_degenerate = 1;
-    } else {
-        is_hurt_segment_degenerate = 0;
+        axis.z * offset.z + (axis.x * offset.x + axis.y * offset.y);
+    (void) hurt_end_y;
+    (void) hurt_end_x;
+    segment_dot =
+        hit_delta.z * axis.z + (hit_delta.x * axis.x + midpoint.y * axis.y);
+    {
+        PAD_STACK(4);
+        hit_start_dot = hit_delta.z * offset.z +
+                        (hit_delta.x * offset.x + midpoint.y * offset.y);
     }
-    if (is_hurt_segment_degenerate != 0) {
-        if ((hit_len_sq < lbColl_804D79F0) && (hit_len_sq > lbColl_804D79F4)) {
-            is_hit_segment_degenerate = 1;
-        } else {
-            is_hit_segment_degenerate = 0;
-        }
-        if (is_hit_segment_degenerate != 0) {
-            hit_param = lbColl_804D79F8;
+    hurt_len_sq = axis.y * axis.y;
+    hurt_len_sq = axis.x * axis.x + hurt_len_sq;
+    hurt_len_sq = axis.z * axis.z + hurt_len_sq;
+    closest_denom = (hit_len_sq * hurt_len_sq) - (segment_dot * segment_dot);
+    (void) hit_len_sq;
+    if (approximatelyZero(hurt_len_sq)) {
+        if (approximatelyZero(hit_len_sq)) {
+            hit_param = 0.0F;
             hurt_param = hit_param;
         } else {
-            hurt_param = lbColl_804D79F8;
-            projected_hit_param = -hit_start_dot / hit_len_sq;
-            hit_param = projected_hit_param;
-            if (projected_hit_param > lbColl_804D7A00) {
-                hit_param = hit_start_min_z;
-            } else if (hit_param < lbColl_804D7A10) {
+            hurt_param = 0.0F;
+            hit_param = -hit_start_dot / hit_len_sq;
+            if (hit_param > 1.0) {
+                hit_param = 1.0F;
+            } else if (hit_param < 0.0) {
                 hit_param = hurt_param;
             }
         }
     } else {
-        if ((closest_denom < lbColl_804D79F0) &&
-            (closest_denom > lbColl_804D79F4))
-        {
-            is_parallel = 1;
-        } else {
-            is_parallel = 0;
-        }
-        if (is_parallel != 0) {
-            // For parallel axes, project the hit endpoint nearer the hurt
-            // midpoint.
-            hurt_mid_y = (float) ((lbColl_804D7A18 * (f64) hurt_delta_y) +
-                                  (f64) hurt_start_copy.y);
-            hurt_mid_x = (float) ((lbColl_804D7A18 * (f64) hurt_delta_x) +
-                                  (f64) hurt_start_copy.x);
-            hit_start_mid_y = hit_start_copy.y - hurt_mid_y;
-            hurt_mid_z = (float) ((lbColl_804D7A18 * (f64) hurt_delta_z) +
-                                  (f64) hurt_start_copy.z);
-            hit_end_mid_y = hit_end->y - hurt_mid_y;
-            hit_start_mid_x = hit_start_copy.x - hurt_mid_x;
-            hit_end_mid_x = hit_end->x - hurt_mid_x;
-            hit_start_mid_z = hit_start_copy.z - hurt_mid_z;
-            hit_end_mid_z = hit_end->z - hurt_mid_z;
-            if (((hit_start_mid_z * hit_start_mid_z) +
-                 ((hit_start_mid_x * hit_start_mid_x) +
-                  (hit_start_mid_y * hit_start_mid_y))) <
-                ((hit_end_mid_z * hit_end_mid_z) +
-                 ((hit_end_mid_x * hit_end_mid_x) +
-                  (hit_end_mid_y * hit_end_mid_y))))
+        if (approximatelyZero(closest_denom)) {
+            midpoint.x = 0.5 * axis.x + hurt_start_copy.x;
+            midpoint.y = 0.5 * axis.y + hurt_start_y;
+            midpoint.z = 0.5 * axis.z + hurt_start_z;
+            separation.x = hit_start_copy.x - midpoint.x;
+            midpoint.x = hit_end->x - midpoint.x;
+            separation.y = hit_start_copy.y - midpoint.y;
+            midpoint.y = hit_end->y - midpoint.y;
+            separation.z = hit_start_copy.z - midpoint.z;
+            midpoint.z = hit_end->z - midpoint.z;
+            if (((separation.z * separation.z) +
+                 ((separation.x * separation.x) +
+                  (separation.y * separation.y))) <
+                ((midpoint.z * midpoint.z) +
+                 ((midpoint.x * midpoint.x) + (midpoint.y * midpoint.y))))
             {
                 Vec3 a2;
                 Vec3 d1;
                 Vec3 c3;
-                u8 gap_pad[4];
+                PAD_STACK(4);
                 c3 = *hurt_start;
-                hit_param = lbColl_804D79F8;
+                hit_param = 0.0F;
                 d1.x = hurt_end_x - hurt_start->x;
                 d1.y = hurt_end_y - hurt_start->y;
                 d1.z = hurt_end_z - hurt_start->z;
@@ -1289,14 +1314,13 @@ block_39:
                     a2 = *hit_start;
                     dot = (d1.z * (c3.z - a2.z)) +
                           ((d1.x * (c3.x - a2.x)) + (d1.y * (c3.y - a2.y)));
-                    hit_end_mid_x = d1.x * d1.x;
                     hurt_param_from_hit_start =
                         -dot /
-                        ((d1.z * d1.z) + (hit_end_mid_x + (d1.y * d1.y)));
+                        ((d1.z * d1.z) + ((d1.x * d1.x) + (d1.y * d1.y)));
                 }
-                if (hurt_param_from_hit_start > lbColl_804D7A00) {
-                    hurt_param_from_hit_start = hit_start_min_z;
-                } else if (hurt_param_from_hit_start < lbColl_804D7A10) {
+                if (hurt_param_from_hit_start > 1.0) {
+                    hurt_param_from_hit_start = 1.0F;
+                } else if (hurt_param_from_hit_start < 0.0) {
                     hurt_param_from_hit_start = hit_param;
                 }
                 hurt_param = hurt_param_from_hit_start;
@@ -1306,7 +1330,7 @@ block_39:
                 Vec3 d1;
                 Vec3 c2;
                 c2 = *hurt_start;
-                hit_param = hit_start_min_z;
+                hit_param = 1.0F;
                 d1.x = hurt_end_x - hurt_start->x;
                 d1.y = hurt_end_y - hurt_start->y;
                 d1.z = hurt_end_z - hurt_start->z;
@@ -1318,25 +1342,22 @@ block_39:
                         -dot /
                         ((d1.z * d1.z) + ((d1.x * d1.x) + (d1.y * d1.y)));
                 }
-                if (hurt_param_from_hit_end > lbColl_804D7A00) {
+                if (hurt_param_from_hit_end > 1.0) {
                     hurt_param_from_hit_end = hit_param;
-                } else if (hurt_param_from_hit_end < lbColl_804D7A10) {
-                    hurt_param_from_hit_end = lbColl_804D79F8;
+                } else if (hurt_param_from_hit_end < 0.0) {
+                    hurt_param_from_hit_end = 0.0F;
                 }
                 hurt_param = hurt_param_from_hit_end;
             }
         } else {
-            hit_param =
-                (hit_param_candidate = ((segment_dot * hurt_start_dot) -
-                                        (hurt_len_sq * hit_start_dot)) /
-                                       closest_denom);
+            hit_param = ((segment_dot * hurt_start_dot) -
+                         (hurt_len_sq * hit_start_dot)) /
+                        closest_denom;
             hurt_param = ((hit_len_sq * hurt_start_dot) -
                           (segment_dot * hit_start_dot)) /
                          closest_denom;
-            if ((hit_param_candidate > lbColl_804D7A00) ||
-                (hit_param < lbColl_804D7A10) ||
-                (hurt_param > lbColl_804D7A00) ||
-                (hurt_param < lbColl_804D7A10))
+            if ((hit_param > 1.0) || (hit_param < 0.0) || (hurt_param > 1.0) ||
+                (hurt_param < 0.0))
             {
                 float hit_endpoint_dist_sq;
                 float hit_endpoint_param;
@@ -1345,22 +1366,22 @@ block_39:
 
                 // If the unconstrained solution leaves either segment, compare
                 // the nearest endpoint projection from each axis.
-                if (hit_param < lbColl_804D7A10) {
-                    hit_endpoint_param = lbColl_804D79F8;
+                if (hit_param < 0.0) {
+                    hit_endpoint_param = 0.0F;
                     hit_endpoint_dist_sq =
                         lbColl_80005EBC(hurt_start, hurt_end, hit_start,
                                         &candidate_hurt_param);
                 } else {
-                    hit_endpoint_param = hit_start_min_z;
+                    hit_endpoint_param = 1.0F;
                     hit_endpoint_dist_sq = lbColl_80005EBC(
                         hurt_start, hurt_end, hit_end, &candidate_hurt_param);
                 }
-                if (hurt_param < lbColl_804D7A10) {
-                    hurt_endpoint_param = lbColl_804D79F8;
+                if (hurt_param < 0.0) {
+                    hurt_endpoint_param = 0.0F;
                     hurt_endpoint_dist_sq = lbColl_80005EBC(
                         hit_start, hit_end, hurt_start, &candidate_hit_param);
                 } else {
-                    hurt_endpoint_param = hit_start_min_z;
+                    hurt_endpoint_param = 1.0F;
                     hurt_endpoint_dist_sq = lbColl_80005EBC(
                         hit_start, hit_end, hurt_end, &candidate_hit_param);
                 }
@@ -1377,83 +1398,37 @@ block_39:
     hit_closest->x = (hit_delta.x * hit_param) + hit_start_copy.x;
     hit_closest->y = (hit_delta.y * hit_param) + hit_start_copy.y;
     hit_closest->z = (hit_delta.z * hit_param) + hit_start_copy.z;
-    hurt_closest->x = (hurt_delta_x * hurt_param) + hurt_start_copy.x;
-    hurt_closest->y = (hurt_delta_y * hurt_param) + hurt_start_copy.y;
-    hurt_closest->z = (hurt_delta_z * hurt_param) + hurt_start_copy.z;
-    closest_delta_y = hit_closest->y - hurt_closest->y;
-    closest_delta_x = hit_closest->x - hurt_closest->x;
-    closest_delta_z = hit_closest->z - hurt_closest->z;
-    closest_dist_sq = (closest_delta_z * closest_delta_z) +
-                      ((closest_delta_y * closest_delta_y) +
-                       (closest_delta_x * closest_delta_x));
-    if (closest_dist_sq > lbColl_804D79F8) {
-        volatile float sp38;
-
-        closest_rsqrt_estimate = __frsqrte(closest_dist_sq);
-        closest_rsqrt_step1 =
-            lbColl_804D7A18 * closest_rsqrt_estimate *
-            -(((f64) closest_dist_sq *
-               (closest_rsqrt_estimate * closest_rsqrt_estimate)) -
-              lbColl_804D7A20);
-        closest_rsqrt_step2 = lbColl_804D7A18 * closest_rsqrt_step1 *
-                              -(((f64) closest_dist_sq *
-                                 (closest_rsqrt_step1 * closest_rsqrt_step1)) -
-                                lbColl_804D7A20);
-        sp38 = (float) ((f64) closest_dist_sq *
-                        (lbColl_804D7A18 * closest_rsqrt_step2 *
-                         -(((f64) closest_dist_sq *
-                            (closest_rsqrt_step2 * closest_rsqrt_step2)) -
-                           lbColl_804D7A20)));
-        closest_dist = sp38;
-    } else {
-        closest_dist = closest_dist_sq;
-    }
-    if ((closest_dist < lbColl_804D79F0) && (closest_dist > lbColl_804D79F4)) {
-        is_zero_distance = 1;
-    } else {
-        is_zero_distance = 0;
-    }
-    if (is_zero_distance != 0) {
-        *out_overlap = (hit_radius + hurt_radius) - closest_dist;
+    hurt_closest->x = (axis.x * hurt_param) + hurt_start_copy.x;
+    hurt_closest->y = (axis.y * hurt_param) + hurt_start_y;
+    hurt_closest->z = (axis.z * hurt_param) + hurt_start_z;
+    separation.x = hit_closest->x - hurt_closest->x;
+    separation.y = hit_closest->y - hurt_closest->y;
+    separation.z = hit_closest->z - hurt_closest->z;
+    closest_dist_sq =
+        (separation.z * separation.z) +
+        ((separation.x * separation.x) + (separation.y * separation.y));
+    axis.x = sqrtf(closest_dist_sq);
+    if (approximatelyZero(axis.x)) {
+        *out_overlap = (hit_radius + hurt_radius) - axis.x;
         *out_contact_pos = *hit_closest;
-        return 1;
+        return true;
     }
 
     // Measure the hurt radius in the matrix's local space for scaled bones.
     HSD_MtxInverse(hurt_mtx, inv_hurt_mtx);
     PSMTXMultVec(inv_hurt_mtx, hit_closest, &hit_start_copy);
     PSMTXMultVec(inv_hurt_mtx, hurt_closest, &hit_delta);
-    local_delta_x = hit_start_copy.x - hit_delta.x;
-    local_delta_y = hit_start_copy.y - hit_delta.y;
-    local_delta_z = hit_start_copy.z - hit_delta.z;
+    separation.x = hit_start_copy.x - hit_delta.x;
+    separation.y = hit_start_copy.y - hit_delta.y;
+    separation.z = hit_start_copy.z - hit_delta.z;
     local_dist_sq =
-        (local_delta_z * local_delta_z) +
-        ((local_delta_x * local_delta_x) + (local_delta_y * local_delta_y));
-    if (local_dist_sq > lbColl_804D79F8) {
-        volatile float sp34;
-
-        local_rsqrt_estimate = __frsqrte(local_dist_sq);
-        local_rsqrt_step1 = lbColl_804D7A18 * local_rsqrt_estimate *
-                            -(((f64) local_dist_sq *
-                               (local_rsqrt_estimate * local_rsqrt_estimate)) -
-                              lbColl_804D7A20);
-        local_rsqrt_step2 =
-            lbColl_804D7A18 * local_rsqrt_step1 *
-            -(((f64) local_dist_sq * (local_rsqrt_step1 * local_rsqrt_step1)) -
-              lbColl_804D7A20);
-        sp34 = (float) ((f64) local_dist_sq *
-                        (lbColl_804D7A18 * local_rsqrt_step2 *
-                         -(((f64) local_dist_sq *
-                            (local_rsqrt_step2 * local_rsqrt_step2)) -
-                           lbColl_804D7A20)));
-        local_dist = sp34;
-    } else {
-        local_dist = local_dist_sq;
-    }
-    scaled_hurt_radius = (hurt_radius * closest_dist) / local_dist;
-    contact_lerp = scaled_hurt_radius / closest_dist;
+        (separation.z * separation.z) +
+        ((separation.x * separation.x) + (separation.y * separation.y));
+    local_dist_sq = sqrtf(local_dist_sq);
+    scaled_hurt_radius = (hurt_radius * axis.x) / local_dist_sq;
+    contact_lerp = scaled_hurt_radius / axis.x;
     allowed_distance = hit_radius + scaled_hurt_radius;
-    *out_overlap = allowed_distance - closest_dist;
+    *out_overlap = allowed_distance - axis.x;
     hurt_closest_x = hurt_closest->x;
     out_contact_pos->x =
         (contact_lerp * (hit_closest->x - hurt_closest_x)) + hurt_closest_x;
@@ -1463,10 +1438,10 @@ block_39:
     hurt_closest_z = hurt_closest->z;
     out_contact_pos->z =
         (contact_lerp * (hit_closest->z - hurt_closest_z)) + hurt_closest_z;
-    if (allowed_distance < closest_dist) {
-        return 0;
+    if (allowed_distance < axis.x) {
+        return false;
     }
-    return 1;
+    return true;
 }
 
 static inline float sqrDistance(Vec3* a, Vec3* b)
@@ -1534,7 +1509,7 @@ void lbColl_800077A0(Vec3* a, MtxPtr arg1, Vec3* b, Vec3* c, Vec3* d, Vec3* e,
         dot_diff_cb = diff_cb.x * diff_cb.x + diff_cb.y * diff_cb.y +
                       diff_cb.z * diff_cb.z;
 
-        if (nearzero(dot_diff_cb)) {
+        if (approximatelyZero(dot_diff_cb)) {
             scl = 0.0f;
         } else {
             n0 = 2.0f * diff_cb.x * diff_ba.x + 2.0f * diff_cb.y * diff_ba.y +
@@ -1597,8 +1572,7 @@ bool lbColl_80007B78(Mtx a, struct Fighter_x1614_t* b, float x, float y)
 {
     /// @todo Eliminate casts.
     return lbColl_800067F8(&b->x14, &b->x8, (Vec3*) &a[1][1], (Vec3*) &a[0][2],
-                           &b->x20, (Vec3*) &a[1][4], b->x0 * y, a[0][0] * x,
-                           x);
+                           &b->x20, (Vec3*) &a[1][4], b->x0 * y, a[0][0] * x);
 }
 
 bool lbColl_80007BCC(HitCapsule* arg0, HitResult* shield_hit, void* arg2,
@@ -1606,8 +1580,8 @@ bool lbColl_80007BCC(HitCapsule* arg0, HitResult* shield_hit, void* arg2,
 {
     Vec3 sp74;
     Vec3 sp68;
-    MtxPtr var_r9;
-    float var_f1;
+    MtxPtr hurt_mtx;
+    float hit_radius;
     Mtx sp38;
 
     if (!shield_hit->skip_update_pos) {
@@ -1619,35 +1593,35 @@ bool lbColl_80007BCC(HitCapsule* arg0, HitResult* shield_hit, void* arg2,
     }
     if (arg3 != 0) {
         arg0->hurt_coll_pos = shield_hit->pos;
-        arg0->coll_distance = lbColl_804D79F8;
+        arg0->coll_distance = 0.0F;
         return 1;
     }
     if (arg2 != NULL) {
         PSMTXConcat(arg2, HSD_JObjGetMtxPtr(shield_hit->bone), sp38);
     }
     if (arg2 != NULL) {
-        var_r9 = sp38;
+        hurt_mtx = sp38;
     } else {
-        var_r9 = HSD_JObjGetMtxPtr(shield_hit->bone);
+        hurt_mtx = HSD_JObjGetMtxPtr(shield_hit->bone);
     }
     if (arg0->x43_b1) {
-        var_f1 = arg0->scale;
+        hit_radius = arg0->scale;
     } else {
-        var_f1 = arg0->scale * arg4;
+        hit_radius = arg0->scale * arg4;
     }
 
-    return lbColl_80006E58(&arg0->x58,            // hit_start
-                           &arg0->x4C,            // hit_end
-                           &shield_hit->pos,      // hurt_start
-                           &shield_hit->pos,      // hurt_end
-                           &sp74,                 // hit_closest
-                           &sp68,                 // hurt_closest
-                           var_r9,                // hurt_mtx
-                           &arg0->hurt_coll_pos,  // out_contact_pos
-                           &arg0->coll_distance,  // out_overlap
-                           var_f1,                // hit_radius
-                           shield_hit->size,      // hurt_radius
-                           lbColl_804D7A34 * arg5 // broadphase_scale
+    return lbColl_80006E58(&arg0->x58,           // hit_start
+                           &arg0->x4C,           // hit_end
+                           &shield_hit->pos,     // hurt_start
+                           &shield_hit->pos,     // hurt_end
+                           &sp74,                // hit_closest
+                           &sp68,                // hurt_closest
+                           hurt_mtx,             // hurt_mtx
+                           &arg0->hurt_coll_pos, // out_contact_pos
+                           &arg0->coll_distance, // out_overlap
+                           hit_radius,           // hit_radius
+                           shield_hit->size,     // hurt_radius
+                           20.0F * arg5          // broadphase_scale
     );
 }
 
@@ -1680,8 +1654,8 @@ bool lbColl_80007ECC(HitCapsule* arg0, HurtCapsule* arg1, Mtx arg2,
     Vec3 sp70;
     Vec3 sp64;
     Mtx sp34;
-    float var_f1;
-    MtxPtr var_r9;
+    float hit_radius;
+    MtxPtr hurt_mtx;
 
     if (arg1->state == HurtCapsule_Enabled) {
         if (!arg1->skip_update_pos) {
@@ -1697,19 +1671,19 @@ bool lbColl_80007ECC(HitCapsule* arg0, HurtCapsule* arg1, Mtx arg2,
             PSMTXConcat(arg2, HSD_JObjGetMtxPtr(arg1->bone), sp34);
         }
         if (arg2 != NULL) {
-            var_r9 = sp34;
+            hurt_mtx = sp34;
         } else {
-            var_r9 = HSD_JObjGetMtxPtr(arg1->bone);
+            hurt_mtx = HSD_JObjGetMtxPtr(arg1->bone);
         }
         if (arg0->x43_b1) {
-            var_f1 = arg0->scale;
+            hit_radius = arg0->scale;
         } else {
-            var_f1 = arg0->scale * hit_scl_y;
+            hit_radius = arg0->scale * hit_scl_y;
         }
-        return lbColl_80006E58(
-            &arg0->x58, &arg0->x4C, &arg1->a_pos, &arg1->b_pos, &sp70, &sp64,
-            var_r9, &arg0->hurt_coll_pos, &arg0->coll_distance, var_f1,
-            arg1->scale, lbColl_804D7A38 * hurt_scl_y);
+        return lbColl_80006E58(&arg0->x58, &arg0->x4C, &arg1->a_pos,
+                               &arg1->b_pos, &sp70, &sp64, hurt_mtx,
+                               &arg0->hurt_coll_pos, &arg0->coll_distance,
+                               hit_radius, arg1->scale, 3.0F * hurt_scl_y);
     }
     return 0;
 }
@@ -1721,7 +1695,7 @@ bool lbColl_8000805C(HitCapsule* arg0, HurtCapsule* arg1, Mtx arg2, s32 arg3,
     Vec3 sp68;
     Mtx sp38;
     MtxPtr var_r9;
-    float var_f1;
+    float hit_radius;
 
     if (arg1->state != HurtCapsule_Intangible) {
         if (!arg1->skip_update_pos) {
@@ -1749,15 +1723,15 @@ bool lbColl_8000805C(HitCapsule* arg0, HurtCapsule* arg1, Mtx arg2, s32 arg3,
             var_r9 = HSD_JObjGetMtxPtr(arg1->bone);
         }
         if (arg0->x43_b1) {
-            var_f1 = arg0->scale;
+            hit_radius = arg0->scale;
         } else {
-            var_f1 = arg0->scale * arg4;
+            hit_radius = arg0->scale * arg4;
         }
 
         return lbColl_80006E58(&arg0->x58, &arg0->x4C, &arg1->a_pos,
                                &arg1->b_pos, &sp74, &sp68, var_r9,
                                &arg0->hurt_coll_pos, &arg0->coll_distance,
-                               var_f1, arg1->scale, lbColl_804D7A38 * arg5);
+                               hit_radius, arg1->scale, 3.0F * arg5);
     }
     return 0;
 }
@@ -1956,8 +1930,6 @@ bool lbColl_80008820(HitCapsule* capsule, int type, void* victim)
     return true;
 }
 
-GXColor const lbColl_804D7A50 = { 0 };
-
 void lbColl_800089B8(HitCapsule* hit, UNK_T arg1)
 {
     size_t i;
@@ -2010,6 +1982,8 @@ void lbColl_80008D30(HitCapsule* arg0, lbColl_80008D30_arg1* arg1)
     arg0->sfx_kind = arg1->sfx_kind;
     arg0->unk_count = arg1->damage;
 }
+
+GXColor const lbColl_804D7A50 = { 0 };
 
 void lbColl_80008DA4(GXColor* arg0, GXColor* arg1)
 {
@@ -2157,8 +2131,8 @@ void lbColl_80008FC8(Vec3 arg0, Vec3 arg1, GXColor* arg2, GXColor* arg3,
     PSMTXConcat(sp44, sp74, sp74);
     GXSetCullMode(GX_CULL_BACK);
     GXClearVtxDesc();
-    GXSetArray(GX_VA_POS, lbColl_803B9940, 6);
-    GXSetArray(GX_VA_NRM, lbColl_803B9AE0, 6);
+    GXSetArray(GX_VA_POS, lbColl_SpherePositions, 6);
+    GXSetArray(GX_VA_NRM, lbColl_SphereNormals, 6);
     GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_TEX_ST, GX_RGBA4, 0xE);
     GXSetVtxDesc(GX_VA_NRM, GX_INDEX8);
@@ -2168,10 +2142,10 @@ void lbColl_80008FC8(Vec3 arg0, Vec3 arg1, GXColor* arg2, GXColor* arg3,
     HSD_MtxInverse(spD4, spD4);
     PSMTXTranspose(spD4, spD4);
     GXLoadNrmMtxImm(spD4, 0);
-    GXCallDisplayList(lbColl_803B9C80, 0x120);
+    GXCallDisplayList(lbColl_SphereDisplayList, 0x120);
     GXClearVtxDesc();
-    GXSetArray(GX_VA_POS, lbColl_803B9940, 6);
-    GXSetArray(GX_VA_NRM, lbColl_803B9AE0, 6);
+    GXSetArray(GX_VA_POS, lbColl_SpherePositions, 6);
+    GXSetArray(GX_VA_NRM, lbColl_SphereNormals, 6);
     GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_TEX_ST, GX_RGBA4, 0xE);
     GXSetVtxDesc(GX_VA_NRM, GX_INDEX8);
@@ -2181,11 +2155,11 @@ void lbColl_80008FC8(Vec3 arg0, Vec3 arg1, GXColor* arg2, GXColor* arg3,
     HSD_MtxInverse(spA4, spA4);
     PSMTXTranspose(spA4, spA4);
     GXLoadNrmMtxImm(spA4, 0);
-    GXCallDisplayList(lbColl_803B9C80, 0x120);
+    GXCallDisplayList(lbColl_SphereDisplayList, 0x120);
     if (!isSmall(var_f31)) {
         GXClearVtxDesc();
-        GXSetArray(GX_VA_POS, lbl_803B9DA0, 6);
-        GXSetArray(GX_VA_NRM, lbColl_803B9EC0, 6);
+        GXSetArray(GX_VA_POS, lbColl_CylinderPositions, 6);
+        GXSetArray(GX_VA_NRM, lbColl_CylinderNormals, 6);
         GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_TEX_ST, GX_RGBA4, 0xE);
         GXSetVtxDesc(GX_VA_NRM, GX_INDEX8);
@@ -2195,7 +2169,7 @@ void lbColl_80008FC8(Vec3 arg0, Vec3 arg1, GXColor* arg2, GXColor* arg3,
         HSD_MtxInverse(sp74, sp74);
         PSMTXTranspose(sp74, sp74);
         GXLoadNrmMtxImm(sp74, 0);
-        GXCallDisplayList(lbColl_803B9F20, 0xA0);
+        GXCallDisplayList(lbColl_CylinderDisplayList, 0xA0);
     }
     HSD_StateInvalidate(-1);
     HSD_StateInitTev();
@@ -2286,8 +2260,8 @@ void lbColl_800096B4(MtxPtr arg0, Vec3 arg1, Vec3 arg2, GXColor* arg3,
     PSMTXConcat(arg0, sp78, sp78);
     GXSetCullMode(GX_CULL_BACK);
     GXClearVtxDesc();
-    GXSetArray(GX_VA_POS, lbColl_803B9940, 6);
-    GXSetArray(GX_VA_NRM, lbColl_803B9AE0, 6);
+    GXSetArray(GX_VA_POS, lbColl_SpherePositions, 6);
+    GXSetArray(GX_VA_NRM, lbColl_SphereNormals, 6);
     GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_TEX_ST, GX_RGBA4, 0xE);
     GXSetVtxDesc(GX_VA_NRM, GX_INDEX8);
@@ -2297,10 +2271,10 @@ void lbColl_800096B4(MtxPtr arg0, Vec3 arg1, Vec3 arg2, GXColor* arg3,
     HSD_MtxInverse(spD8, spD8);
     PSMTXTranspose(spD8, spD8);
     GXLoadNrmMtxImm(spD8, 0);
-    GXCallDisplayList(lbColl_803B9C80, 0x120);
+    GXCallDisplayList(lbColl_SphereDisplayList, 0x120);
     GXClearVtxDesc();
-    GXSetArray(GX_VA_POS, lbColl_803B9940, 6);
-    GXSetArray(GX_VA_NRM, lbColl_803B9AE0, 6);
+    GXSetArray(GX_VA_POS, lbColl_SpherePositions, 6);
+    GXSetArray(GX_VA_NRM, lbColl_SphereNormals, 6);
     GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_TEX_ST, GX_RGBA4, 0xE);
     GXSetVtxDesc(GX_VA_NRM, GX_INDEX8);
@@ -2310,11 +2284,11 @@ void lbColl_800096B4(MtxPtr arg0, Vec3 arg1, Vec3 arg2, GXColor* arg3,
     HSD_MtxInverse(spA8, spA8);
     PSMTXTranspose(spA8, spA8);
     GXLoadNrmMtxImm(spA8, 0);
-    GXCallDisplayList(lbColl_803B9C80, 0x120);
+    GXCallDisplayList(lbColl_SphereDisplayList, 0x120);
     if (!isSmall(var_f31)) {
         GXClearVtxDesc();
-        GXSetArray(GX_VA_POS, lbl_803B9DA0, 6);
-        GXSetArray(GX_VA_NRM, lbColl_803B9EC0, 6);
+        GXSetArray(GX_VA_POS, lbColl_CylinderPositions, 6);
+        GXSetArray(GX_VA_NRM, lbColl_CylinderNormals, 6);
         GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_TEX_ST, GX_RGBA4, 0xE);
         GXSetVtxDesc(GX_VA_NRM, GX_INDEX8);
@@ -2324,7 +2298,7 @@ void lbColl_800096B4(MtxPtr arg0, Vec3 arg1, Vec3 arg2, GXColor* arg3,
         HSD_MtxInverse(sp78, sp78);
         PSMTXTranspose(sp78, sp78);
         GXLoadNrmMtxImm(sp78, 0);
-        GXCallDisplayList(lbColl_803B9F20, 0xA0);
+        GXCallDisplayList(lbColl_CylinderDisplayList, 0xA0);
     }
     HSD_StateInvalidate(-1);
     HSD_StateInitTev();
@@ -2452,6 +2426,40 @@ bool lbColl_8000A044(HitCapsule* hit, u32 arg1, float arg8)
     return 0;
 }
 
+bool lbColl_8000A10C(struct lbColl_8000A10C_arg0_t* arg0, u32 arg1, f32 arg2)
+{
+    GXColor* c = &lbColl_804D36F8;
+    u32 var_r0;
+    if (c->a == 0xFF) {
+        var_r0 = 0;
+    } else {
+        var_r0 = 2;
+    }
+    if (var_r0 == arg1) {
+        lbColl_80008FC8(arg0->x14, arg0->x8, c, &lbColl_804D36FC,
+                        arg0->x0 * arg2);
+        return true;
+    }
+    return false;
+}
+
+bool lbColl_8000A1A8(struct Fighter_x1614_t* arg0, int arg1, f32 scale_y)
+{
+    u32 var_r0;
+
+    if (lbColl_804D36F0.a == 0xFF) {
+        var_r0 = 0;
+    } else {
+        var_r0 = 2;
+    }
+    if (var_r0 == arg1) {
+        lbColl_80008FC8(arg0->x14, arg0->x8, &lbColl_804D36F0,
+                        &lbColl_804D36F4, arg0->x0 * scale_y);
+        return true;
+    }
+    return false;
+}
+
 bool lbColl_8000A244(HurtCapsule* hurt, u32 arg1, Mtx arg2, float arg3)
 {
     Mtx sp9C;
@@ -2493,40 +2501,6 @@ bool lbColl_8000A244(HurtCapsule* hurt, u32 arg1, Mtx arg2, float arg3)
         }
         lbColl_DrawHitResult(var_r28, &sp90, &sp84, temp_r3, temp_r31_2,
                              temp_f31);
-        return true;
-    }
-    return false;
-}
-
-bool lbColl_8000A10C(struct lbColl_8000A10C_arg0_t* arg0, u32 arg1, f32 arg2)
-{
-    GXColor* c = &lbColl_804D36F8;
-    u32 var_r0;
-    if (c->a == 0xFF) {
-        var_r0 = 0;
-    } else {
-        var_r0 = 2;
-    }
-    if (var_r0 == arg1) {
-        lbColl_80008FC8(arg0->x14, arg0->x8, c, &lbColl_804D36FC,
-                        arg0->x0 * arg2);
-        return true;
-    }
-    return false;
-}
-
-bool lbColl_8000A1A8(struct Fighter_x1614_t* arg0, int arg1, f32 scale_y)
-{
-    u32 var_r0;
-
-    if (lbColl_804D36F0.a == 0xFF) {
-        var_r0 = 0;
-    } else {
-        var_r0 = 2;
-    }
-    if (var_r0 == arg1) {
-        lbColl_80008FC8(arg0->x14, arg0->x8, &lbColl_804D36F0,
-                        &lbColl_804D36F4, arg0->x0 * scale_y);
         return true;
     }
     return false;

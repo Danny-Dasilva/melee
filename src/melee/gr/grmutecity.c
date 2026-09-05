@@ -10,24 +10,22 @@
 #include "stage.h"
 #include "types.h"
 
-#include <platform.h>
-
-#include "cm/camera.h"
-#include "if/ifhazard.h"
-#include "lb/lb_00B0.h"
-#include "lb/lb_00F9.h"
-#include "lb/lbaudio_ax.h"
-#include "lb/lbshadow.h"
-#include "lb/lbvector.h"
-#include "mp/mplib.h"
-
-#include <baselib/debug.h>
-#include <baselib/gobj.h>
-#include <baselib/gobjproc.h>
-#include <baselib/lobj.h>
-#include <baselib/psappsrt.h>
-#include <baselib/psstructs.h>
+#include <sysdolphin/baselib/debug.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/lobj.h>
+#include <sysdolphin/baselib/psappsrt.h>
+#include <sysdolphin/baselib/psstructs.h>
 #include <sysdolphin/baselib/spline.h>
+#include <melee/cm/camera.h>
+#include <melee/if/ifhazard.h>
+#include <melee/lb/lb_00B0.h>
+#include <melee/lb/lb_00F9.h>
+#include <melee/lb/lbaudio_ax.h>
+#include <melee/lb/lbshadow.h>
+#include <melee/lb/lbvector.h>
+#include <melee/mp/mplib.h>
+#include <Runtime/platform.h>
 
 typedef void (*grMc_SpeedFn)(Item_GObj*, Ground*, Vec3*, HSD_GObj*, f32);
 
@@ -339,16 +337,6 @@ StageData grMc_StageData = {
     grMc_803E30B0,
     ARRAY_SIZE(grMc_803E30B0),
 };
-
-#ifdef MUST_MATCH
-static void order_data(void)
-{
-    (void) "%s:%d: couldn t get gobj(id=%d)\n";
-    (void) __FILE__;
-    (void) "not found car spline (R)\n";
-    (void) "not found car spline (L)\n";
-}
-#endif
 
 struct grMc_YakumonoParam {
     int x0;
@@ -1455,11 +1443,6 @@ UNK_T grMc_803E3C6C[] = {
     grMuteCity_801F19C4, grMuteCity_801F19DC, grMuteCity_801F19F4,
 };
 
-static inline HSD_JObj* grMc_GetRightSplineJoint(Ground* gp)
-{
-    return gp->u.mutecity.xE0;
-}
-
 static inline f32 grMc_GetTrackMidpoint(Ground* gp)
 {
     return 0.5f * (gp->u.mutecity.xD4 + gp->u.mutecity.xD8);
@@ -1505,7 +1488,6 @@ void grMuteCity_801F1A34(HSD_GObj* arg0, Ground_GObj* arg1)
     Ground* gp;
     HSD_JObj* car_jobj;
     HSD_JObj* jobj;
-    HSD_JObj* child_jobj;
     s32 car_idx;
     s32 sound_count;
     f32 spline_t;
@@ -1618,7 +1600,7 @@ void grMuteCity_801F1A34(HSD_GObj* arg0, Ground_GObj* arg1)
         spA8 = sp44;
     block_28_done:
         lb_8000B1CC(gp->u.mutecity.xE0, &spA8, &spA8);
-        lb_8000B1CC(grMc_GetRightSplineJoint(gp), NULL, &spD8);
+        lb_8000B1CC(gp->u.mutecity.xE0, NULL, &spD8);
         lbVector_Sub(&spA8, &spD8);
         lbVector_Normalize(&spA8);
 
@@ -1709,12 +1691,9 @@ void grMuteCity_801F1A34(HSD_GObj* arg0, Ground_GObj* arg1)
             if (age > yakumono_param->x30) {
                 if (!grMc_8049F4B8[car_idx].x22_flags.b0) {
                     grLib_801C98A0(jobj);
-                    grMc_8049F4B8[car_idx].x28 = (s32) (child_jobj = NULL);
+                    grMc_8049F4B8[car_idx].x28 = 0;
                     grLib_801C96F8(0xE3, 0, &car_pos);
-                    if (jobj != NULL) {
-                        child_jobj = jobj->child;
-                    }
-                    HSD_JObjUnref(child_jobj);
+                    HSD_JObjUnref(HSD_JObjGetChild(jobj));
                     {
                         HSD_JObj* new_jobj = Ground_801C13D0(5, 0);
                         if (new_jobj != NULL) {
@@ -1903,7 +1882,7 @@ void grMuteCity_801F290C(Ground_GObj* gobj)
                         HSD_LObjGetColor(lobj2,
                                          &gp->u.mutecity2.saved_colors[j]);
                     }
-                    HSD_LObjSetColor(lobj2, gp->x6C);
+                    HSD_LObjSetColor(lobj2, gp->color_overlay.x2C_hex);
                     j++;
                     if (j >= 4) {
                         break;

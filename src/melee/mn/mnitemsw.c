@@ -1,28 +1,27 @@
 #include "mnitemsw.h"
 
-#include <platform.h>
+#include "inlines.h"
+#include "mnmain.h"
+#include "mnmainrule.h"
 
-#include "baselib/gobjgxlink.h"
-#include "baselib/gobjobject.h"
-#include "mn/inlines.h"
-#include "mn/mnmain.h"
-
-#include <baselib/gobj.h>
-#include <baselib/gobjplink.h>
-#include <baselib/gobjproc.h>
-#include <baselib/jobj.h>
-#include <baselib/sislib.h>
 #include <sysdolphin/baselib/debug.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/gobjgxlink.h>
+#include <sysdolphin/baselib/gobjobject.h>
+#include <sysdolphin/baselib/gobjplink.h>
+#include <sysdolphin/baselib/gobjproc.h>
 #include <sysdolphin/baselib/gobjuserdata.h>
+#include <sysdolphin/baselib/jobj.h>
 #include <sysdolphin/baselib/memory.h>
+#include <sysdolphin/baselib/sislib.h>
 #include <melee/gm/gm_1601.h>
 #include <melee/gm/gm_1A3F.h>
 #include <melee/gm/gmmain_lib.h>
 #include <melee/lb/lbcardgame.h>
 #include <melee/lb/lblanguage.h>
 #include <melee/lb/lbspdisplay.h>
-#include <melee/mn/mnmainrule.h>
 #include <melee/sc/types.h>
+#include <Runtime/platform.h>
 
 HSD_GObj* mnItemSw_804D6BE8;
 u8 mnItemSw_804D6BEC;
@@ -246,7 +245,7 @@ void fn_80233E10(HSD_GObj* gobj)
         mn_804A04F0.entering_menu = 0;
         data = (MnItemSwData*) mnItemSw_804D6BE8->user_data;
         mnItemSw_CommitItems(data, i, mnItemSw_GetTable()->item_order);
-        lb_8001CE00();
+        lbCardGame_UpdatePowerTime();
         mn_804D6BC8.cooldown = 5;
         mn_8023164C();
         HSD_GObjPLink_80390228(gobj);
@@ -281,14 +280,14 @@ void fn_80233E10(HSD_GObj* gobj)
             MnItemSwData* data2 = (MnItemSwData*) mnItemSw_804D6BE8->user_data;
             mnItemSw_CommitItems(data2, i, mnItemSw_GetTable()->item_order);
         }
-            lb_8001CE00();
+            lbCardGame_UpdatePowerTime();
             mn_80229860(GM_VS);
             return;
         default: {
             MnItemSwData* data2 = (MnItemSwData*) mnItemSw_804D6BE8->user_data;
             mnItemSw_CommitItems(data2, i, mnItemSw_GetTable()->item_order);
         }
-            lb_8001CE00();
+            lbCardGame_UpdatePowerTime();
             mn_8022F4CC();
             return;
         }
@@ -450,7 +449,7 @@ static inline u8 mnItemSw_UpdateConfirmed(MnItemSwData* user_data,
 void mnItemSw_8023453C(HSD_GObj* gobj, u8 arg1, u8 arg2)
 {
     HSD_JObj* sp44;
-    u8 cursor;
+    u32 cursor;
     HSD_JObj* cjobj;
     MnItemSwData* data = gobj->user_data;
     struct MnItemSwTable* tbl = mnItemSw_GetTable();
@@ -461,20 +460,19 @@ void mnItemSw_8023453C(HSD_GObj* gobj, u8 arg1, u8 arg2)
     if (arg1_ != 0) {
         f32 y_spacing;
         f32 anim_val;
+        u8 old_cursor = data->cursor;
 
-        cursor = data->cursor;
-
-        if (cursor == 0x1F || cursor == 0x20) {
+        if (old_cursor == 0x1F || old_cursor == 0x20) {
             arg1_ =
                 mnItemSw_ReqFreqAnim(data->jobjs[3], tbl, data->x21, arg1_);
         } else {
-            HSD_JObj* jobj = mnItemSw_8023405C(data, cursor);
+            HSD_JObj* jobj = mnItemSw_8023405C(data, old_cursor);
             lb_80011E24(jobj, &sp44, 8, -1);
             HSD_JObjSetFlagsAll(sp44, JOBJ_HIDDEN);
             anim_val = mn_8022F298(sp44);
             lb_80011E24(jobj, &sp44, 3, -1);
-            HSD_JObjReqAnimAll(
-                sp44, (f32) mnItemSw_80233A98((s32) tbl->item_order[cursor]));
+            HSD_JObjReqAnimAll(sp44, (f32) mnItemSw_80233A98(
+                                         (s32) tbl->item_order[old_cursor]));
             HSD_JObjAnimAll(sp44);
             HSD_JObjReqAnimAll(sp44, tbl->x30[0]);
             mn_8022F3D8(sp44, 1, TOBJ_MASK);
@@ -522,7 +520,7 @@ void mnItemSw_8023453C(HSD_GObj* gobj, u8 arg1, u8 arg2)
                 (void) x;
                 HSD_JObjSetTranslateX(cjobj, x);
                 HSD_JObjSetTranslateY(
-                    cjobj, y_spacing * (f32) (cursor - 0x10) +
+                    cjobj, y_spacing * (f32) (s32) (cursor - 0x10) +
                                HSD_JObjGetTranslationY(data->jobjs[4]));
             }
         }

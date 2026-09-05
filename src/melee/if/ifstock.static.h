@@ -1,6 +1,6 @@
-#include "sc/forward.h"
+#include <melee/sc/forward.h>
 
-#include <baselib/gobj.h>
+#include <sysdolphin/baselib/gobj.h>
 
 struct IfStockUserData {
     unsigned char player;
@@ -55,7 +55,7 @@ struct ifStock_804A1ACC {
     char x0;
     signed char x1[130];
     signed char x83[133];
-    int x108;
+    HSD_GObj* x108;
     HSD_GObj* x10C[130];
 };
 

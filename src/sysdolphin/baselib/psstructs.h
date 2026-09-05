@@ -1,17 +1,14 @@
 #ifndef SYSDOLPHIN_BASELIB_PSSTRUCTS_H
 #define SYSDOLPHIN_BASELIB_PSSTRUCTS_H
 
-#include <platform.h>
-
-#include "baselib/archive.h"
-
-#include "baselib/forward.h" // IWYU pragma: export
-
-#include "baselib/jobj.h"
+#include <sysdolphin/baselib/forward.h> // IWYU pragma: export
 
 #include <dolphin/gx.h>
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/mtx.h>
+#include <sysdolphin/baselib/archive.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <Runtime/platform.h>
 
 struct HSD_Fog;
 
@@ -300,8 +297,7 @@ static inline void psSetCurrentMtx(GXPosNrmMtx idx);
 static inline HSD_Particle* psDispSubPoint(HSD_Particle* pp);
 static inline HSD_Particle* psDispSubPointTrail(HSD_Particle* pp);
 static inline void psDispSubMakePolygon(HSD_Particle* pp, u8* texform, f32 x,
-                                        f32 y, f32 z, f32 ppvx, f32 ppvy,
-                                        f32 ppvz, f32 x0, f32 y0, f32 z0,
+                                        f32 y, f32 z, f32 x0, f32 y0, f32 z0,
                                         f32 x1, f32 y1, f32 z1);
 
 static inline void psDispSub(HSD_Particle* pp, u8* texform);

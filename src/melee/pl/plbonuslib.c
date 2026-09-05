@@ -2,21 +2,21 @@
 
 #include "inlines.h"
 #include "pl_040D.h"
-#include "placeholder.h"
 #include "player.h"
 #include "plbonus.h"
 #include "plbonusinline.h"
 
-#include <platform.h>
+#include <placeholder.h>
 
 #include <math.h>
-#include <ft/ft_0877.h>
-#include <ft/ft_0892.h>
-#include <ft/ftlib.h>
-#include <gm/gm_16F1.h>
-#include <gr/stage.h>
-#include <if/ifmagnify.h>
-#include <it/it_26B1.h>
+#include <melee/ft/ft_0877.h>
+#include <melee/ft/ft_0892.h>
+#include <melee/ft/ftlib.h>
+#include <melee/gm/gm_16F1.h>
+#include <melee/gr/stage.h>
+#include <melee/if/ifmagnify.h>
+#include <melee/it/it_26B1.h>
+#include <Runtime/platform.h>
 
 /// @todo Lots of 6s in here
 /// pl_8004049C seems to indicate it might have actually been
@@ -631,9 +631,7 @@ void pl_8003E854(int arg0, int arg1, Item_GObj* arg2)
     Player_GetStaleMoveTableIndexPtr2(arg0)->x0_staleMoveTable.xCA8 = 0;
 }
 
-void pl_8003E978(int slot, bool fp_x221F_b4, Item_GObj* item_gobj, float y0,
-                 float arg4, float arg5, float arg6, float x1, float y1,
-                 float frame_speed_mul)
+void pl_8003E978(int slot, bool fp_x221F_b4, Item_GObj* item_gobj)
 {
     /// @todo Not actually sure what the second argument should be
     fn_8003E998(slot, fp_x221F_b4);

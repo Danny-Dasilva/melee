@@ -2,21 +2,19 @@
 
 #include "fighter.h"
 #include "ft_081B.h"
+#include "ftanim.h"
 #include "ftcommon.h"
+#include "types.h"
 
-#include "ft/forward.h"
+#include "forward.h"
+#include "kinds/ftCommon/forward.h"
 
-#include "ft/ftanim.h"
-#include "ft/types.h"
+#include "kinds/ftCommon/types.h"
 
-#include "ftCommon/forward.h"
-
-#include "ftCommon/types.h"
-
-#include <baselib/forward.h>
+#include <sysdolphin/baselib/forward.h>
 
 #include <dolphin/mtx.h>
-#include <baselib/debug.h>
+#include <sysdolphin/baselib/debug.h>
 
 FtWalkType ftWalkCommon_GetWalkType(HSD_GObj* gobj)
 {

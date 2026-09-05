@@ -1,12 +1,14 @@
 #include "mncharsel.h"
 
 #include "inlines.h"
+#include "mnmain.h"
+#include "mnmainrule.h"
+#include "mnname.h"
+#include "mnnamenew.h"
 #include "types.h"
 
-#include "baselib/forward.h"
-#include "ft/forward.h"
-
-#include "lb/lb_013B.h"
+#include <melee/ft/forward.h>
+#include <sysdolphin/baselib/forward.h>
 
 #include <math.h>
 #include <sysdolphin/baselib/aobj.h>
@@ -30,6 +32,7 @@
 #include <melee/gm/gmmain_lib.h>
 #include <melee/gm/types.h>
 #include <melee/lb/lb_00B0.h>
+#include <melee/lb/lb_013B.h>
 #include <melee/lb/lbarchive.h>
 #include <melee/lb/lbaudio_ax.h>
 #include <melee/lb/lbcardgame.h>
@@ -38,12 +41,6 @@
 #include <melee/lb/lblanguage.h>
 #include <melee/lb/lbspdisplay.h>
 #include <melee/lb/types.h>
-#include <melee/mn/mncharsel.h>
-#include <melee/mn/mnmain.h>
-#include <melee/mn/mnmainrule.h>
-#include <melee/mn/mnname.h>
-#include <melee/mn/mnnamenew.h>
-#include <melee/mn/types.h>
 
 static u8 mnCharSel_804D50C8[4] = { 1, 2, 4, 8 };
 static u8 mnCharSel_804D50CC[4] = { 1, 0, 0, 2 };
@@ -5310,8 +5307,8 @@ void mnCharSel_Scene_OnEnter(void* arg0)
 {
     PAD_STACK(8);
 
-    lb_8001C550();
-    lb_8001D164(0);
+    lbCardNew_AllocWorkArea();
+    lbCardGame_LoadArchive(0);
     mnCharSel_804D6CB0 = (CSSData*) arg0;
 
     mnCharSel_804D6CF0 = mnCharSel_804D6CB0->unk_0x0 - 1;

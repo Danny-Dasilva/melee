@@ -1,8 +1,8 @@
 #ifndef GALE01_2107DC
 #define GALE01_2107DC
 
-#include "gr/forward.h"
-#include <baselib/forward.h>
+#include <melee/gr/forward.h>
+#include <sysdolphin/baselib/forward.h>
 
 #include <dolphin/mtx.h>
 

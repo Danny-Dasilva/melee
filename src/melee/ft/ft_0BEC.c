@@ -1,24 +1,21 @@
 #include "ft_0BEC.h"
 
-#include <platform.h>
+#include "fighter.h"
+#include "ftparts.h"
+#include "types.h"
 
-#include "ft/fighter.h"
+#include "forward.h"
+#include "kinds/ftCommon/forward.h"
 
-#include "ft/forward.h"
-
-#include "ft/ftparts.h"
-#include "ft/types.h"
-
-#include "ftCommon/forward.h"
-
-#include "ftFox/types.h"
-#include "ftMario/ftMr_SpecialN.h"
-#include "it/it_26B1.h"
-#include "it/items/itdrmariopill.h"
-#include "it/items/itfoxblaster.h"
-#include "it/items/itnessbat.h"
+#include "kinds/ftFox/types.h"
+#include "kinds/ftMario/ftmariospecialn.h"
 
 #include <dolphin/mtx.h>
+#include <melee/it/it_26B1.h>
+#include <melee/it/kinds/itdrmariopill.h>
+#include <melee/it/kinds/itfoxblaster.h>
+#include <melee/it/kinds/itnessbat.h>
+#include <Runtime/platform.h>
 
 static inline void setupInitialState(Fighter* fp)
 {

@@ -2,50 +2,45 @@
 
 #include "gm_1601.static.h"
 
+#include "gm_1A45.h"
 #include "gm_unsplit.h"
 #include "gmmain_lib.h"
 #include "gmstamina.h"
-#include "placeholder.h"
-#include "stddef.h"
+#include "types.h"
 
-#include <platform.h>
+#include <placeholder.h>
 
-#include "baselib/gobjplink.h"
-#include "baselib/jobj.h"
-#include "cm/camera.h"
+#include "forward.h"
+#include <melee/ft/forward.h>
+#include <melee/pl/forward.h>
 
-#include "ft/forward.h"
-#include "gm/forward.h"
-
-#include "gm/types.h"
-#include "gr/ground.h"
-#include "gr/stage.h"
-#include "if/ifstatus.h"
-#include "lb/lb_00B0.h"
-#include "lb/lb_013B.h"
-#include "lb/lbaudio_ax.h"
-#include "lb/lblanguage.h"
-#include "lb/lbtime.h"
-#include "mn/mnstagesel.h"
-#include "mn/types.h"
-
-#include "pl/forward.h"
-
-#include "pl/player.h"
-#include "pl/plbonus.h"
-#include "pl/plbonuslib.h"
-#include "sc/types.h"
-#include "ty/toy.h"
-
+#include <stddef.h>
 #include <dolphin/pad.h>
-#include <baselib/sislib.h>
-#include <baselib/video.h>
 #include <sysdolphin/baselib/controller.h>
-#include <sysdolphin/baselib/debugconsole_main.h>
-#include <sysdolphin/baselib/hsd_3915.h>
+#include <sysdolphin/baselib/gobjplink.h>
+#include <sysdolphin/baselib/hsd_3924.h>
+#include <sysdolphin/baselib/hsd_3982.h>
+#include <sysdolphin/baselib/jobj.h>
 #include <sysdolphin/baselib/random.h>
-#include <melee/gm/gm_1A45.h>
+#include <sysdolphin/baselib/sislib.h>
+#include <sysdolphin/baselib/video.h>
+#include <melee/cm/camera.h>
+#include <melee/gr/ground.h>
+#include <melee/gr/stage.h>
+#include <melee/if/ifstatus.h>
+#include <melee/lb/lb_00B0.h>
+#include <melee/lb/lb_013B.h>
+#include <melee/lb/lbaudio_ax.h>
+#include <melee/lb/lblanguage.h>
+#include <melee/lb/lbtime.h>
+#include <melee/mn/mnstagesel.h>
+#include <melee/mn/types.h>
 #include <melee/pl/player.h>
+#include <melee/pl/plbonus.h>
+#include <melee/pl/plbonuslib.h>
+#include <melee/sc/types.h>
+#include <melee/ty/toy.h>
+#include <Runtime/platform.h>
 
 /* 166A8C */ static f32 fn_80166A8C(Vec3*, Vec3*);
 
@@ -609,15 +604,15 @@ u8 fn_80160710(int arg0)
     return 0x42;
 }
 
-int gm_8016075C(SelectableCharacterKind selkind)
+StKind gm_GetChallengerStKind(SelectableCharacterKind selkind)
 {
-    int i;
+    ssize_t i;
     for (i = 0; i < NUM_UNLOCKABLE_CHARACTERS; i++) {
         if (selkind == lbl_803B78C8[i].selkind) {
-            return lbl_803B78C8[i].x4;
+            return lbl_803B78C8[i].stkind;
         }
     }
-    return 0x148;
+    return St_Kind_Unk328;
 }
 
 u8 fn_801607A8(int arg0)
@@ -3105,7 +3100,7 @@ s32 gm_80166A98(MatchEnd* arg0, u8 arg1, s8 arg2, u8 arg3, s8 arg4, u8 arg5,
 
     memzero(arg0, sizeof(*arg0));
 
-    arg0->result = OUTCOME_TIMEOUT;
+    arg0->outcome = OUTCOME_TIMEOUT;
     arg0->match_kind = 0;
     arg0->is_teams = 0;
 
@@ -3157,7 +3152,7 @@ s32 gm_80166A98(MatchEnd* arg0, u8 arg1, s8 arg2, u8 arg3, s8 arg4, u8 arg5,
     return fn_801661E0(arg0);
 }
 
-u8 fn_80166CBC(MatchEnd* arg0, ssize_t index)
+u32 fn_80166CBC(MatchEnd* arg0, ssize_t index)
 {
     return arg0->player_standings[index].is_small_loser;
 }
@@ -3169,11 +3164,11 @@ void gm_80166CCC(MatchEnd* arg0, MatchEnd* arg1)
     s32 team_count;
     u8 result;
 
-    result = arg1->result;
+    result = arg1->outcome;
     player_count = 0;
     team_count = 0;
     if (result == OUTCOME_NO_CONTEST || result == OUTCOME_RETRY) {
-        arg0->result = result;
+        arg0->outcome = result;
     }
     if (arg1->n_winners > 1) {
         for (i = 0; i < 6; i++) {
@@ -3248,7 +3243,7 @@ bool gm_MatchHasMultipleWinners(MatchEnd* end)
 {
     s32 winners;
 
-    if (end->result != OUTCOME_NO_CONTEST) {
+    if (end->outcome != OUTCOME_NO_CONTEST) {
         if (end->is_teams == 1) {
             winners = end->n_team_winners;
         } else {
@@ -3512,7 +3507,7 @@ void gm_SetupPlayerDefaults(struct PlayerInitData* player)
     player->rumble_enabled = false;
     player->nametag = GM_NAMETAG_NONE;
     player->xC_b1 = true;
-    player->xE = 4;
+    player->cpu_kind = 4;
     player->cpu_level = 0;
     player->x12 = 0;
     player->hp = 0;
@@ -3521,11 +3516,11 @@ void gm_SetupPlayerDefaults(struct PlayerInitData* player)
     player->x20 = 1.0F;
 }
 
-void gm_80167A14(struct PlayerInitData* arg0)
+void gm_SetupAllPlayerDefaults(struct PlayerInitData* player)
 {
-    int i;
-    for (i = 0; i < 6; i++) {
-        gm_SetupPlayerDefaults(&arg0[i]);
+    ssize_t i;
+    for (i = 0; i < Gm_Player_NumMax; i++) {
+        gm_SetupPlayerDefaults(&player[i]);
     }
 }
 
@@ -3552,7 +3547,7 @@ void gm_SetupRulesDefaults(struct StartMeleeRules* rules)
 
     rules->x2C = 1.0f;
     rules->x30 = 1.0f;
-    rules->x34 = 1.0f;
+    rules->game_speed = 1.0f;
 
     rules->x4_6 = true;
     rules->x4_7 = true;
@@ -3560,13 +3555,13 @@ void gm_SetupRulesDefaults(struct StartMeleeRules* rules)
     rules->xA = 0;
 }
 
-void gm_80167B50(VsModeData* arg0)
+void gm_InitVsMode(VsModeData* vs)
 {
-    gm_SetupRulesDefaults(&arg0->start.rules);
-    gm_80167A14(arg0->start.players);
-    arg0->loser = -1;
-    arg0->ordered_stage_index = -1;
-    arg0->winner = -1;
+    gm_SetupRulesDefaults(&vs->start.rules);
+    gm_SetupAllPlayerDefaults(vs->start.players);
+    vs->loser = -1;
+    vs->ordered_stage_index = -1;
+    vs->winner = -1;
 }
 
 void gm_80167BC8(VsModeData* vs_data)
@@ -4098,7 +4093,6 @@ void fn_80169000(MatchEnd* arg0, u8* arg1)
     u8* hb = arg1;
     s32 count;
     s32 i;
-    UNUSED u8 pad[8];
 
     count = 0;
     for (i = 0; i < 4; i++) {
@@ -4147,10 +4141,11 @@ void fn_80169000(MatchEnd* arg0, u8* arg1)
             }
         }
     }
-    hb[0] = handicaps[0];
-    hb[1] = handicaps[1];
-    hb[2] = handicaps[2];
-    hb[3] = handicaps[3];
+    /// @todo Matching tactic: reuse the loop index for the first copy to steer
+    /// MWCC's instruction scheduling without changing the generated accesses.
+    for (i = 0; i < 4; i++) {
+        hb[i] = handicaps[i];
+    }
 }
 
 u8 gm_80169238(u8 ckind)

@@ -1,31 +1,29 @@
 #include "grzebes.h"
 
-#include <platform.h>
-
-#include "cm/camera.h"
+#include "granime.h"
+#include "grdatfiles.h"
+#include "grdisplay.h"
+#include "grlib.h"
+#include "grmaterial.h"
+#include "grzakogenerator.h"
+#include "inlines.h"
 
 #include "forward.h"
 
-#include "ft/ftdevice.h"
-#include "ft/ftlib.h"
-#include "gr/granime.h"
-#include "gr/grdatfiles.h"
-#include "gr/grdisplay.h"
-#include "gr/grlib.h"
-#include "gr/grmaterial.h"
-#include "gr/grzakogenerator.h"
-#include "gr/inlines.h"
-#include "lb/lb_00B0.h"
-#include "lb/lb_00F9.h"
-#include "mp/mplib.h"
-
 #include <dolphin/mtx.h>
 #include <dolphin/os.h>
-#include <baselib/gobjgxlink.h>
-#include <baselib/gobjproc.h>
-#include <baselib/jobj.h>
-#include <baselib/lobj.h>
-#include <baselib/random.h>
+#include <sysdolphin/baselib/gobjgxlink.h>
+#include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <sysdolphin/baselib/lobj.h>
+#include <sysdolphin/baselib/random.h>
+#include <melee/cm/camera.h>
+#include <melee/ft/ftdevice.h>
+#include <melee/ft/ftlib.h>
+#include <melee/lb/lb_00B0.h>
+#include <melee/lb/lb_00F9.h>
+#include <melee/mp/mplib.h>
+#include <Runtime/platform.h>
 
 /* 1D84A0 */ static void grZebes_801D84A0(bool arg);
 /* 1D8528 */ static void grZebes_801D8528(void);
@@ -950,8 +948,9 @@ void grZebes_801D99E0(HSD_GObj* gobj)
         f32 accel;
         f32 vel;
         f32 t;
+        f32 target_level;
         f32 delta;
-        f32 abs_delta;
+        f64 abs_delta;
         f32 threshold;
 
         gp->u.zebes5.xC6 = (s16) (gp->u.zebes5.xC6 + 1);
@@ -967,12 +966,15 @@ void grZebes_801D99E0(HSD_GObj* gobj)
         }
         threshold =
             (f32) ((f64) (vel * t) - (0.5 * (f64) accel * (f64) (t * t)));
-        delta = gp->u.zebes5.xD4;
-        delta -= gp->u.zebes5.xD8;
+        target_level = gp->u.zebes5.xD4;
+        delta = target_level - gp->u.zebes5.xD8;
 
-        abs_delta = ABS(delta);
+        abs_delta = delta;
+        target_level = 0.0f;
 
-        if (abs_delta < threshold || ABS(delta) < accel) {
+        if ((delta < 0 ? -abs_delta : abs_delta) < threshold ||
+            (abs_delta < target_level ? -abs_delta : abs_delta) < accel)
+        {
             gp->u.zebes5.xC8 = 4;
         } else {
             gp->u.zebes5.xD0 += accel;
@@ -1130,7 +1132,7 @@ grZe_BubbleConfig const grZe_803B8044 = {
     },
 };
 
-grZe_ColorEntry table[3] = {
+static grZe_ColorEntry table[3] = {
     { -320.0f, 0.0f, 0.0f, 0.0f },
     { -80.0f, 1.0f, 20.0f, 30.0f },
     { 90.0f, 90.0f, 75.0f, 0.0f },
@@ -1555,11 +1557,6 @@ void grZebes_801DAE70(s32 arg0, u8 arg1, f32 x, f32 y, f32 scale)
     }
 }
 
-static inline Ground* grZebes_801DB088_GetGround(HSD_GObj* gobj)
-{
-    return GET_GROUND(gobj);
-}
-
 static inline s16 grZebes_801DB088_GetTimer(s32 arg1)
 {
     return grZe_8049F170[arg1].x02_timer;
@@ -1573,9 +1570,9 @@ s32 grZebes_801DB088(Ground* gp, s32 arg1)
         HSD_GObj* gobj = grZe_8049F170[arg1].x20_gobj;
 
         if (gobj != NULL) {
-            Ground* bgp = grZebes_801DB088_GetGround(gobj);
+            Ground* bgp;
 
-            if (bgp != NULL) {
+            if ((bgp = GET_GROUND(gobj)) != NULL) {
                 if (bgp->u.zebes3.xC4 != NULL) {
                     if (grZe_8049F170[arg1].x00_active == 1) {
                         grMaterial_801C8E08(bgp->u.zebes3.xC4);
@@ -1603,13 +1600,13 @@ s32 grZebes_801DB088(Ground* gp, s32 arg1)
                         grAnime_801C83D0(grZe_8049F170[arg1].x20_gobj, 0, 7) !=
                             0)
                     {
-                        HSD_JObj* jobj = grZe_8049F170[arg1].x04;
-                        HSD_JObjRemoveAll(jobj);
+                        HSD_JObj* jobj;
+                        HSD_JObjRemoveAll(grZe_8049F170[arg1].x04);
                         grZe_8049F170[arg1].x04 = NULL;
-                        if (GET_JOBJ(grZe_8049F170[arg1].x20_gobj) != NULL) {
-                            HSD_JObjClearFlagsAll(
-                                GET_JOBJ(grZe_8049F170[arg1].x20_gobj),
-                                JOBJ_HIDDEN);
+                        if ((jobj = GET_JOBJ(grZe_8049F170[arg1].x20_gobj)) !=
+                            NULL)
+                        {
+                            HSD_JObjClearFlagsAll(jobj, JOBJ_HIDDEN);
                         }
                     }
 
@@ -1665,9 +1662,12 @@ s32 grZebes_801DB088(Ground* gp, s32 arg1)
                             ex = entry->x08_x;
                             best_idx = -1;
                             for (j = 7; j < 20; j++) {
-                                if (grZe_8049F170[j].x00_active == 1) {
-                                    f32 dx = grZe_8049F170[j].x08_x - ex;
-                                    f32 dy = grZe_8049F170[j].x0C_y - ey;
+                                grZe_BubbleEntry* cand = &grZe_8049F170[j];
+                                if (cand->x00_active == 1) {
+                                    f32 cx = cand->x08_x;
+                                    f32 cy = cand->x0C_y;
+                                    f32 dx = cx - ex;
+                                    f32 dy = cy - ey;
                                     f32 dx2 = dx * dx;
                                     f32 dy2 = dy * dy;
                                     f32 dist = dx2 + dy2;
@@ -1711,43 +1711,30 @@ s32 grZebes_801DB088(Ground* gp, s32 arg1)
             }
         }
     }
-    PAD_STACK(8);
     return result;
-}
-
-static inline f32 grZebes_801DB3CC_scale(f32 scale, f32 value)
-{
-    return value * scale;
-}
-
-static inline f32 grZebes_801DB3CC_dist(f32 dy, f32 dx)
-{
-    return sqrtf(dx * dx + dy * dy);
-}
-
-static inline f32 grZebes_801DB3CC_half_radius(grZe_YakumonoParam* yp)
-{
-    return yp->x74 * 0.5f;
-}
-
-static inline f32 grZebes_801DB3CC_update_y(grZe_BubbleEntry** base, f32 old_y)
-{
-    return old_y + (*base)->x14;
 }
 
 static inline void grZebes_801DB3CC_update(grZe_BubbleEntry** base)
 {
     int k;
-    f32 left_anchor_x = grZe_8049F158[0].x;
-    f32 left_anchor_y = grZe_8049F158[0].y;
-    f32 left_bound_x = grZe_8049F140[0].x;
-    f32 left_bound_y = grZe_8049F140[0].y;
-    f32 right_anchor_y = grZe_8049F158[1].y;
-    f32 right_anchor_x = grZe_8049F158[1].x;
-    f32 right_bound_y = grZe_8049F140[1].y;
-    f32 right_bound_x = grZe_8049F140[1].x;
+    f32 right_bound_x;
+    f32 right_bound_y;
+    f32 left_bound_x;
+    f32 left_bound_y;
+    f32 right_anchor_y;
+    f32 right_anchor_x;
+    f32 left_anchor_y;
+    f32 left_anchor_x;
 
-    (void) 0.0;
+    left_anchor_x = grZe_8049F158[0].x;
+    left_anchor_y = grZe_8049F158[0].y;
+    right_anchor_x = grZe_8049F158[1].x;
+    right_anchor_y = grZe_8049F158[1].y;
+    left_bound_y = grZe_8049F140[0].y;
+    left_bound_x = grZe_8049F140[0].x;
+    right_bound_y = grZe_8049F140[1].y;
+    right_bound_x = grZe_8049F140[1].x;
+
     for (k = 0; k < 20; (*base)++, k++) {
         if ((*base)->x00_active != 0) {
             if (k == 0) {
@@ -1761,22 +1748,19 @@ static inline void grZebes_801DB3CC_update(grZe_BubbleEntry** base)
                 (*base)->x08_x = right_anchor_x;
                 (*base)->x0C_y = right_anchor_y;
             } else {
-                f32 old_y = (*base)->x0C_y;
-                f32 current_x = (*base)->x08_x;
-                f32 old_x = current_x;
-                f32 new_y = grZebes_801DB3CC_update_y(base, old_y);
-                f32 new_x = old_x + (*base)->x10;
+                f32 new_x = (*base)->x08_x + (*base)->x10;
+                f32 new_y = (*base)->x0C_y + (*base)->x14;
                 if (new_y < left_bound_y && new_x < left_bound_x) {
-                    if (old_y >= left_bound_y) {
+                    if ((*base)->x0C_y >= left_bound_y) {
                         new_y = left_bound_y;
-                    } else if (old_x >= left_bound_x) {
+                    } else if ((*base)->x08_x >= left_bound_x) {
                         new_x = left_bound_x;
                     }
                 }
                 if (new_y < right_bound_y && new_x > right_bound_x) {
-                    if (old_y >= right_bound_y) {
+                    if ((*base)->x0C_y >= right_bound_y) {
                         new_y = right_bound_y;
-                    } else if (old_x <= right_bound_x) {
+                    } else if ((*base)->x08_x <= right_bound_x) {
                         new_x = right_bound_x;
                     }
                 }
@@ -1808,6 +1792,9 @@ static inline void grZebes_801DB3CC_update(grZe_BubbleEntry** base)
 s32 grZebes_801DB3CC(HSD_GObj* gobj)
 {
     grZe_BubbleEntry* base = grZe_8049F170;
+    grZe_BubbleEntry* cur;
+    s32 right_idx;
+    int idx;
     s32 popped = 0;
     int i;
     for (i = 0; i < 20; i++) {
@@ -1830,24 +1817,21 @@ s32 grZebes_801DB3CC(HSD_GObj* gobj)
     }
 
     {
-        f32 zero = 0.0f;
-        grZe_BubbleEntry* cur = base;
-        int idx;
+        cur = base;
         for (idx = 0; idx < 7; idx++, cur++) {
             u8 active = cur->x00_active;
             if (active == 1 || active == 4) {
-                s32 right_idx;
                 s32 neighbor_count = 0;
                 if (idx != 0 && idx != 6) {
-                    f32 fx = zero;
-                    f32 fy = zero;
+                    f32 fx = 0.0f;
+                    f32 fy = 0.0f;
                     s32 left_idx = idx - 1;
                     right_idx = idx + 1;
                     if (grZe_8049F170[left_idx].x00_active != 0) {
                         grZe_BubbleEntry* left = &grZe_8049F170[left_idx];
                         f32 dx = left->x08_x - cur->x08_x;
                         f32 dy = left->x0C_y - cur->x0C_y;
-                        f32 dist = grZebes_801DB3CC_dist(dy, dx);
+                        f32 dist = sqrtf(dx * dx + dy * dy);
                         {
                             f32 col_r = yakumono_param->x74;
                             if (dist > col_r) {
@@ -1876,14 +1860,16 @@ s32 grZebes_801DB3CC(HSD_GObj* gobj)
                                 f32 col_r2 = yakumono_param->x74;
                                 if (dist2 > col_r2) {
                                     f32 max_force2 = yakumono_param->x80;
-                                    f32 norm_x2 = dx2 / dist2;
-                                    f32 norm_y2 = dy2 / dist2;
-                                    f32 push2 = dist2 - col_r2;
+                                    f32 push2;
+
+                                    dx2 /= dist2;
+                                    push2 = dist2 - col_r2;
+                                    dist2 = dy2 / dist2;
                                     if (push2 > max_force2) {
                                         push2 = max_force2;
                                     }
-                                    fx += norm_x2 * push2;
-                                    fy += norm_y2 * push2;
+                                    fx += dx2 * push2;
+                                    fy += dist2 * push2;
                                 }
                             }
                             neighbor_count += 1;
@@ -1901,71 +1887,73 @@ s32 grZebes_801DB3CC(HSD_GObj* gobj)
     }
 
     {
-        grZe_BubbleEntry* ea = base;
         int a;
-        for (a = 0; a < 19; a++, ea++) {
+        for (a = 0; a < 19; a++) {
+            grZe_BubbleEntry* ea = &base[a];
             if (ea->x00_active != 0) {
-                int b = a + 1;
-                grZe_BubbleEntry* eb = &grZe_8049F170[b];
-                for (; b < 20; eb++, b++) {
-                    if (eb->x00_active != 0) {
-                        f32 dx = eb->x08_x - ea->x08_x;
-                        f32 dy = eb->x0C_y - ea->x0C_y;
+                int b;
+                for (b = a + 1; b < 20; b++) {
+                    if (grZe_8049F170[b].x00_active != 0) {
+                        f32 dx = grZe_8049F170[b].x08_x - ea->x08_x;
+                        f32 dy = grZe_8049F170[b].x0C_y - ea->x0C_y;
                         f32 dist = sqrtf(dx * dx + dy * dy);
                         {
                             grZe_YakumonoParam* yp = yakumono_param;
-                            f32 effective_dist = dist;
-                            f32 avg_size = ea->x18_size + eb->x18_size;
-                            f32 col_rad =
-                                grZebes_801DB3CC_half_radius(yp) * avg_size;
-                            f32 near_rad = yp->x70 * 0.5f * avg_size;
-                            f32 far_rad = yp->x6C * 0.5f * avg_size;
-                            if (dist < 0.001) {
-                                dy = 0.001;
-                                dx = 0.0f;
-                                effective_dist = 0.001;
-                            }
-                            if (effective_dist < col_rad) {
-                                f32 strength =
-                                    (f32) (((f64) (col_rad / effective_dist) -
-                                            1.0) *
-                                           0.5);
-                                strength = (f32) ((f64) strength * 0.9);
-                                if (a >= 7) {
-                                    f32 vx = -dx * strength;
-                                    f32 vy = -dy * strength;
-                                    f32 clamp_vy = vy;
-                                    if (vy < 0.0f) {
-                                        clamp_vy = 0.0f;
-                                    }
-                                    ea->x10 += vx;
-                                    ea->x14 += clamp_vy;
-                                }
-                                if (b >= 7) {
-                                    f32 vx2 =
-                                        grZebes_801DB3CC_scale(strength, dx);
-                                    f32 vy2 = dy * strength;
-                                    if (vy2 < 0.0f) {
-                                        vy2 = 0.0f;
-                                    }
-                                    eb->x10 += vx2;
-                                    eb->x14 += vy2;
-                                }
-                            } else if (!(effective_dist < near_rad) &&
-                                       effective_dist < far_rad)
+                            f32 avg_size;
+                            f32 col_rad = yp->x74 / 2.0f;
+                            avg_size =
+                                ea->x18_size + grZe_8049F170[b].x18_size;
+                            (void) col_rad;
+                            col_rad *= avg_size;
                             {
-                                f32 attract = yp->x78 / effective_dist;
-                                if (a >= 7) {
-                                    f32 vx = dx * attract;
-                                    f32 vy = dy * attract;
-                                    ea->x10 += vx;
-                                    ea->x14 += vy;
+                                f32 near_rad = yp->x70 / 2.0f * avg_size;
+                                f32 far_rad = yp->x6C / 2.0f * avg_size;
+                                if (dist < 0.001) {
+                                    dy = 0.001;
+                                    dx = 0.0f;
+                                    dist = 0.001;
                                 }
-                                if (b >= 7) {
-                                    f32 vx2 = -dx * attract;
-                                    f32 vy2 = -dy * attract;
-                                    eb->x10 += vx2;
-                                    eb->x14 += vy2;
+                                if (dist < col_rad) {
+                                    f32 strength =
+                                        (f32) (((f64) (col_rad / dist) - 1.0) /
+                                               2.0);
+                                    strength *= 0.9;
+                                    if (a >= 7) {
+                                        f32 vx = -dx * strength;
+                                        f32 vy = -dy * strength;
+                                        f32 clamp_vy = vy;
+                                        if (vy < 0.0f) {
+                                            clamp_vy = 0.0f;
+                                        }
+                                        ea->x10 += vx;
+                                        ea->x14 += clamp_vy;
+                                    }
+                                    if (b >= 7) {
+                                        f32 vx2 = dx * strength;
+                                        f32 vy2 = dy * strength;
+                                        f32 clamp_vy2 = vy2;
+                                        if (vy2 < 0.0f) {
+                                            clamp_vy2 = 0.0f;
+                                        }
+                                        grZe_8049F170[b].x10 += vx2;
+                                        grZe_8049F170[b].x14 += clamp_vy2;
+                                    }
+                                } else if (!(dist < near_rad) &&
+                                           dist < far_rad)
+                                {
+                                    f32 attract = yp->x78 / dist;
+                                    if (a >= 7) {
+                                        f32 vx = dx * attract;
+                                        f32 vy = dy * attract;
+                                        ea->x10 += vx;
+                                        ea->x14 += vy;
+                                    }
+                                    if (b >= 7) {
+                                        f32 vx2 = -dx * attract;
+                                        f32 vy2 = -dy * attract;
+                                        grZe_8049F170[b].x10 += vx2;
+                                        grZe_8049F170[b].x14 += vy2;
+                                    }
                                 }
                             }
                         }
@@ -1987,25 +1975,24 @@ static inline f32 grZebes_Subtract(f32 lhs, f32 rhs)
 
 bool grZebes_801DBB60(Item_GObj* yaku)
 {
-    s32 last_idx;
-    grZe_BubbleState* state = (grZe_BubbleState*) grZe_8049F140;
     grZe_BubbleEntry* bubbles;
     s32 count = 0;
     f32 max_dist_sq = -1.0f;
+    grZe_BubbleEntry* ei;
+    s32 i;
+    int n;
+    s32 last_idx;
 
     HSD_ASSERT(0x898, yaku);
 
-    bubbles = state->bubbles;
+    bubbles = grZe_8049F170;
 
-    {
-        int i;
-        for (i = 0; i < 20; i++) {
-            if (bubbles[i].x00_active == 1 && i != 0 && i != 6) {
-                count++;
-                last_idx = i;
-                if (count > 2) {
-                    break;
-                }
+    for (n = 0; n < 20; n++) {
+        if (bubbles[n].x00_active == 1 && n != 0 && n != 6) {
+            count++;
+            last_idx = n;
+            if (count > 2) {
+                break;
             }
         }
     }
@@ -2017,12 +2004,10 @@ bool grZebes_801DBB60(Item_GObj* yaku)
 
     if (count == 1) {
         grZe_BubbleEntry* entry;
-        f32 zero;
         grMaterial_801C8E08(yaku);
         entry = &grZe_8049F170[last_idx];
-        zero = 0.0f;
-        grMaterial_801C8DE0(yaku, entry->x08_x, entry->x0C_y, zero,
-                            entry->x08_x, entry->x0C_y, zero,
+        grMaterial_801C8DE0(yaku, entry->x08_x, entry->x0C_y, 0.0f,
+                            entry->x08_x, entry->x0C_y, 0.0f,
                             (f32) (2.0 * (f64) entry->x18_size));
         return 1;
     }
@@ -2030,41 +2015,35 @@ bool grZebes_801DBB60(Item_GObj* yaku)
     grMaterial_801C8E08(yaku);
 
     {
-        grZe_BubbleEntry* ei;
-        s32 i;
         f32 x1, y1, x2, y2;
 
-        i = 0;
-        ei = bubbles;
-        for (; i < 20; i++, ei++) {
+        for (i = 0, ei = bubbles; i < 20; i++, ei++) {
             if (ei->x00_active == 1 && i != 0 && i != 6) {
-                s32 j = i + 1;
-                f32 ei_x;
+                s32 j;
                 f32 ei_size;
+                f32 ei_x;
                 f32 ei_y;
-                grZe_BubbleEntry* ej = &grZe_8049F170[j];
+                f32 dist_sq;
 
                 ei_y = ei->x0C_y;
                 ei_x = ei->x08_x;
                 ei_size = ei->x18_size;
-                for (; j < 20; ej++, j++) {
-                    if (ej->x00_active == 1 && j != 0 && j != 6) {
-                        f32 ej_x = ej->x08_x;
-                        f32 ej_y = ej->x0C_y;
-                        f32 dx = grZebes_Subtract(ei_x, ej_x);
-                        f32 dy = ei_y - ej_y;
-                        f32 dist_sq;
-                        dx *= dx;
-                        dy *= dy;
-                        dist_sq = dx + dy;
+                (void) ei_y;
+                (void) ei_x;
+                (void) ei_size;
+                for (j = i + 1; j < 20; j++) {
+                    if (grZe_8049F170[j].x00_active == 1 && j != 0 && j != 6) {
+                        dist_sq = (ei_x - grZe_8049F170[j].x08_x) *
+                                      (ei_x - grZe_8049F170[j].x08_x) +
+                                  (ei_y - grZe_8049F170[j].x0C_y) *
+                                      (ei_y - grZe_8049F170[j].x0C_y);
                         if (max_dist_sq < dist_sq) {
-                            f32 ej_size = ej->x18_size;
                             max_dist_sq = dist_sq;
-                            x1 = ei_x;
-                            y1 = ei_y;
-                            x2 = ej_x;
-                            y2 = ej_y;
-                            if (ei_size > ej_size) {
+                            x1 = ei->x08_x;
+                            y1 = ei->x0C_y;
+                            x2 = grZe_8049F170[j].x08_x;
+                            y2 = grZe_8049F170[j].x0C_y;
+                            if (ei_size > grZe_8049F170[j].x18_size) {
                                 last_idx = i;
                             } else {
                                 last_idx = j;
@@ -2105,17 +2084,17 @@ bool grZebes_801DBB60(Item_GObj* yaku)
                     if (t < 0.0f) {
                         bx = dpy * dpy + dpx * dpx;
                     } else if (t > 1.0f) {
-                        f32 ex = bx - x2;
-                        f32 ey = grZebes_Subtract(by, y2);
-                        f32 ex_sq = ex * ex;
-                        f32 ey_sq = ey * ey;
-                        bx = ex_sq + ey_sq;
+                        dpx = bx - x2;
+                        dpy = grZebes_Subtract(by, y2);
+                        by = dpx * dpx;
+                        dpx = dpy * dpy;
+                        bx = by + dpx;
                     } else {
-                        f32 cx = (dx * t + x1) - bx;
-                        f32 cy = (dy * t + y1) - by;
-                        f32 cx_sq = cx * cx;
-                        f32 cy_sq = cy * cy;
-                        bx = cx_sq + cy_sq;
+                        dpx = (dx * t + x1) - bx;
+                        dpy = (dy * t + y1) - by;
+                        by = dpx * dpx;
+                        dpx = dpy * dpy;
+                        bx = by + dpx;
                     }
 
                     bx = sqrtf(bx);

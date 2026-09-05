@@ -1,16 +1,15 @@
 #include "ftCo_800C7434.h"
 
-#include "ft_0852.h"
+#include "fighter.h"
 #include "ftCo_800C7070.h"
 #include "ftCo_800C7590.h"
+#include "ftdata.h"
+#include "types.h"
 
-#include "ft/fighter.h"
-#include "ft/types.h"
+#include "kinds/ftCommon/forward.h"
 
-#include "ftCommon/forward.h"
-
-#include "it/items/itgreatfoxlaser.h"
-#include "it/items/itleadead.h"
+#include <melee/it/kinds/itgreatfoxlaser.h>
+#include <melee/it/kinds/itleadead.h>
 
 static inline void inlineB0(Fighter_GObj* gobj)
 {

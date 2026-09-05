@@ -1,34 +1,33 @@
 #include "soundtest.h"
 
-#include "db/db.h"
-#include "db/dbsound.h"
+#include "textlib.h"
+#include "types.h"
 
-#include "gm/forward.h"
+#include <melee/gm/forward.h>
 
-#include "gm/gm_unsplit.h"
-#include "gm/gmmain_lib.h"
-#include "if/textlib.h"
-#include "if/types.h"
-#include "lb/lbarchive.h"
-#include "lb/lbaudio_ax.h"
-#include "lb/lbcardgame.h"
-#include "lb/lbcardnew.h"
-#include "lb/lblanguage.h"
-#include "lb/lbsnap.h"
-#include "mn/inlines.h"
-#include "ty/toy.h"
-
-#include <baselib/cobj.h>
-#include <baselib/fog.h>
-#include <baselib/gobj.h>
-#include <baselib/gobjgxlink.h>
-#include <baselib/gobjobject.h>
-#include <baselib/gobjplink.h>
-#include <baselib/gobjproc.h>
-#include <baselib/lobj.h>
-#include <baselib/memory.h>
-#include <baselib/sobjlib.h>
-#include <baselib/tobj.h>
+#include <sysdolphin/baselib/cobj.h>
+#include <sysdolphin/baselib/fog.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/gobjgxlink.h>
+#include <sysdolphin/baselib/gobjobject.h>
+#include <sysdolphin/baselib/gobjplink.h>
+#include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/lobj.h>
+#include <sysdolphin/baselib/memory.h>
+#include <sysdolphin/baselib/sobjlib.h>
+#include <sysdolphin/baselib/tobj.h>
+#include <melee/db/db.h>
+#include <melee/db/dbsound.h>
+#include <melee/gm/gm_unsplit.h>
+#include <melee/gm/gmmain_lib.h>
+#include <melee/lb/lbarchive.h>
+#include <melee/lb/lbaudio_ax.h>
+#include <melee/lb/lbcardgame.h>
+#include <melee/lb/lbcardnew.h>
+#include <melee/lb/lblanguage.h>
+#include <melee/lb/lbsnap.h>
+#include <melee/mn/inlines.h>
+#include <melee/ty/toy.h>
 
 /* 2FF88C */ static bool un_802FF88C(enum soundtest_callback_arg0);
 /* 2FF934 */ static bool un_802FF934(enum soundtest_callback_arg0);
@@ -1030,7 +1029,7 @@ void un_802FFF2C(StartMeleeData* arg0)
     r->xB = s->x130.xCC[3] - 1;
     r->xC = -1;
     r->x30 = s->x130.xEC;
-    gm_80167A14(arg0->players);
+    gm_SetupAllPlayerDefaults(arg0->players);
     sp = &s->x130;
     for (i = 0; i < 4; i++) {
         arg0->players[i].ckind = sp->x10[i];
@@ -1042,7 +1041,7 @@ void un_802FFF2C(StartMeleeData* arg0)
         arg0->players[i].x12 = sp->x68[i];
         arg0->players[i].x18 = sp->x78[i];
         arg0->players[i].x1C = sp->x88[i];
-        arg0->players[i].xE = sp->xA8[i];
+        arg0->players[i].cpu_kind = sp->xA8[i];
         arg0->players[i].cpu_level = sp->xB8[i];
         arg0->players[i].stocks = s->x130.xCC[2];
         arg0->players[i].xC_b1 = 0;
@@ -1716,11 +1715,11 @@ bool fn_803011EC(enum soundtest_callback_arg0 arg0)
         gm_801BEFC0(un_804D6DFC);
         {
             s8 c_kind = (s8) un_804D6DF8;
-            gm_GetAllStarData()->x0.ckind = c_kind;
+            gm_GetAllStarData()->x0.x0.ckind = c_kind;
         }
         {
             u8 color = (u8) un_804D6DFC;
-            gm_GetAllStarData()->x0.color = color;
+            gm_GetAllStarData()->x0.x0.color = color;
         }
         gm_ChangeGameModeAfterCurrentScene(GM_CLASSIC_GOVER);
         gm_801A4B60();
@@ -1904,8 +1903,8 @@ bool un_80301634(enum soundtest_callback_arg0 arg0)
     void* r3;
 
     OSReport(un_804D5978);
-    lb_8001C550();
-    lb_8001D164(0);
+    lbCardNew_AllocWorkArea();
+    lbCardGame_LoadArchive(0);
     r31 = HSD_MemAlloc(lbSnap_8001E210());
     r3 = HSD_MemAlloc(lbSnap_8001E204());
     lbSnap_8001E218(r3, r31);
@@ -1965,7 +1964,7 @@ bool un_80301800(enum soundtest_callback_arg0 arg0)
         return 0;
     }
     OSReport(un_804D5980);
-    lb_8001CE00();
+    lbCardGame_UpdatePowerTime();
     return 0;
 }
 

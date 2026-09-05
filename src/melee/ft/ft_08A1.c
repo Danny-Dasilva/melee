@@ -1,20 +1,20 @@
+#include "fighter.h"
 #include "ft_0892.h"
+#include "ftcommon.h"
+#include "ftdata.h"
+#include "ftlib.h"
+#include "inlines.h"
 
-#include "ft/fighter.h"
-#include "ft/ftcommon.h"
-#include "ft/ftdata.h"
-#include "ft/ftlib.h"
-#include "ft/inlines.h"
-#include "ftCLink/ftCl_Init.h"
-#include "ftCommon/ftCo_DownSpot.h"
-#include "ftCommon/ftCo_HammerWait.h"
-#include "ftCrazyHand/ftCh_TagCancel.h"
-#include "ftLink/ftLk_AttackAir.h"
-#include "ftMasterHand/ftMh_Wait1_2.h"
-#include "it/it_26B1.h"
-#include "it/items/itpeachparasol.h"
+#include "kinds/ftCLink/ftclink.h"
+#include "kinds/ftCommon/ftCo_DownSpot.h"
+#include "kinds/ftCommon/ftCo_HammerWait.h"
+#include "kinds/ftCrazyHand/ftcrazyhandtagcancel.h"
+#include "kinds/ftLink/ftlinkattackair.h"
+#include "kinds/ftMasterHand/ftmasterhandwait12.h"
 
-#include <baselib/gobj.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <melee/it/it_26B1.h>
+#include <melee/it/kinds/itpeachparasol.h>
 
 bool ft_8008A1FC(Fighter_GObj* gobj)
 {

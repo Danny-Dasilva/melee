@@ -3,20 +3,20 @@
 #include "ground.h"
 #include "grzakogenerator.h"
 #include "inlines.h"
-#include "placeholder.h"
+#include "types.h"
 
-#include "cm/camera.h"
-#include "ft/ftlib.h"
-#include "gr/types.h"
-#include "lb/lb_00F9.h"
-#include "mp/mplib.h"
+#include <placeholder.h>
 
 #include <dolphin/mtx.h>
-#include <baselib/debug.h>
-#include <baselib/gobj.h>
-#include <baselib/gobjproc.h>
-#include <baselib/lobj.h>
-#include <baselib/random.h>
+#include <sysdolphin/baselib/debug.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/lobj.h>
+#include <sysdolphin/baselib/random.h>
+#include <melee/cm/camera.h>
+#include <melee/ft/ftlib.h>
+#include <melee/lb/lb_00F9.h>
+#include <melee/mp/mplib.h>
 
 struct grZebesRoute_YakumonoParam {
     int camera_timer;

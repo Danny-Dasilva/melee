@@ -1,24 +1,23 @@
-#include <platform.h>
+#include "inlines.h"
+#include "mnmain.h"
+#include "types.h"
 
-#include "lb/lbarchive.h"
-#include "lb/lbspdisplay.h"
-#include "mn/inlines.h"
-#include "mn/mnmain.h"
-#include "mn/types.h"
-#include "sc/types.h"
+#include <sysdolphin/baselib/forward.h>
 
-#include <baselib/forward.h>
-
-#include <baselib/debug.h>
-#include <baselib/gobj.h>
-#include <baselib/gobjgxlink.h>
-#include <baselib/gobjobject.h>
-#include <baselib/gobjplink.h>
-#include <baselib/gobjproc.h>
-#include <baselib/gobjuserdata.h>
-#include <baselib/jobj.h>
-#include <baselib/memory.h>
-#include <baselib/sislib.h>
+#include <sysdolphin/baselib/debug.h>
+#include <sysdolphin/baselib/gobj.h>
+#include <sysdolphin/baselib/gobjgxlink.h>
+#include <sysdolphin/baselib/gobjobject.h>
+#include <sysdolphin/baselib/gobjplink.h>
+#include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/gobjuserdata.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <sysdolphin/baselib/memory.h>
+#include <sysdolphin/baselib/sislib.h>
+#include <melee/lb/lbarchive.h>
+#include <melee/lb/lbspdisplay.h>
+#include <melee/sc/types.h>
+#include <Runtime/platform.h>
 
 void mnDeflicker_8024A168(HSD_GObj* gobj);
 void mnDeflicker_8024A2E8(HSD_GObj* gobj);
@@ -30,7 +29,7 @@ void mnDeflicker_8024A6C4(HSD_GObj* arg0);
 void gmMainLib_8015F4F4(u8);
 void gmMainLib_8015F588(u8);
 u8 gmMainLib_8015F4E8(void);
-void lb_8001CE00(void);
+void lbCardGame_UpdatePowerTime(void);
 
 unsigned char mnDeflicker_804D6C3C;
 HSD_GObj* mnDeflicker_804D6C38;
@@ -55,7 +54,7 @@ void mnDeflicker_8024A168(HSD_GObj* gobj)
         sfxBack();
         gmMainLib_8015F4F4(
             ((Menu*) mnDeflicker_804D6C38->user_data)->cursor); // inline
-        lb_8001CE00();
+        lbCardGame_UpdatePowerTime();
         mn_804A04F0.entering_menu = 0;
         mn_80229894(4, 2, 3);
     } else if (mnDeflicker_804D6C3C && (events & MenuInput_AButton)) {

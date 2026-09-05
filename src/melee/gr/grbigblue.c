@@ -6,31 +6,36 @@
 #include "grfzerocar.h"
 #include "grmaterial.h"
 #include "ground.h"
-#include "placeholder.h"
 
-#include <platform.h>
+#include <placeholder.h>
 
-#include "baselib/debug.h"
-#include "cm/camera.h"
-#include "gm/gm_1A45.h"
-#include "gr/grzakogenerator.h"
-#include "gr/inlines.h"
-#include "gr/stage.h"
-#include "gr/types.h"
-#include "it/it_26B1.h"
-#include "it/itspawn.h"
-#include "it/types.h"
-#include "lb/lb_00B0.h"
-#include "lb/lb_00F9.h"
-#include "lb/lbvector.h"
-#include "mp/mplib.h"
+#include <Runtime/platform.h>
+
+#ifdef MUST_MATCH
+#include <MetroTRK/intrinsics.h>
+#endif
+
+#include "grzakogenerator.h"
+#include "inlines.h"
+#include "stage.h"
+#include "types.h"
 
 #include <math.h>
-#include <baselib/gobjgxlink.h>
-#include <baselib/gobjproc.h>
-#include <baselib/jobj.h>
-#include <baselib/memory.h>
-#include <baselib/random.h>
+#include <sysdolphin/baselib/debug.h>
+#include <sysdolphin/baselib/gobjgxlink.h>
+#include <sysdolphin/baselib/gobjproc.h>
+#include <sysdolphin/baselib/jobj.h>
+#include <sysdolphin/baselib/memory.h>
+#include <sysdolphin/baselib/random.h>
+#include <melee/cm/camera.h>
+#include <melee/gm/gm_1A45.h>
+#include <melee/it/it_26B1.h>
+#include <melee/it/itspawn.h>
+#include <melee/it/types.h>
+#include <melee/lb/lb_00B0.h>
+#include <melee/lb/lb_00F9.h>
+#include <melee/lb/lbvector.h>
+#include <melee/mp/mplib.h>
 
 /* 1E8560 */ static void fn_801E8560(void* user_data, int joint_id,
                                      CollData* coll, int coll_x50,
@@ -108,11 +113,6 @@ static void sdata2_order(void)
 typedef struct grBb_ItemKindList {
     ItemKind kinds[5];
 } grBb_ItemKindList;
-
-const grBb_LineIds grBb_803B8134 = { {
-    33, 35, 38, 39, 40, 36, 37, 41, 42, 43, 44, 45, 46, 47, 48, 49,
-    50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65,
-} };
 
 static grBb_YakumonoParam* yakumono_param;
 
@@ -208,6 +208,11 @@ static const Vec3 grBb_803B8114 = { 56.0F, 40.0F, 24.0F };
     It_Kind_RabbitC,
     It_Kind_F_Flower,
     It_Kind_Kusudama,
+} };
+
+const grBb_LineIds grBb_803B8134 = { {
+    33, 35, 38, 39, 40, 36, 37, 41, 42, 43, 44, 45, 46, 47, 48, 49,
+    50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65,
 } };
 
 void grBigBlue_801E57BC(bool arg) {}
@@ -654,29 +659,33 @@ void grBigBlue_801E6C60(Ground_GObj* gobj)
     s32 i;
     Vec3 pos;
     Ground* gp = GET_GROUND(gobj);
-    i = 0;
 
-    do {
+    for (i = 0; i < 3; i++) {
+        Vec3 fwd, neg_pos;
+        Point3d normal;
+        Vec3 euler;
         s8 idx = gp->u.bigblue.data[i].index;
-        u8 state = gp->u.bigblue.data[i].x1;
         HSD_JObj* jobj = gp->u.bigblue.xD4[idx];
 
-        switch ((s8) state) {
+        switch ((s8) gp->u.bigblue.data[i].x1) {
         case 0: {
             if ((int) grBigBlue_801E89DC(0) != 0) {
                 s32 range = yakumono_param->x8C;
                 s32 rand_val;
+                Vec3* pos_ptr;
 
                 if (range != 0) {
-                    rand_val = HSD_Randi(range);
+                    s32 random_value = HSD_Randi(range);
+                    rand_val = random_value;
                 } else {
                     rand_val = 0;
                 }
                 gp->u.bigblue.data[i].x4 = yakumono_param->x88 + rand_val;
 
                 HSD_JObjGetTranslation(jobj, &pos);
+                pos_ptr = &pos;
 
-                gp->u.bigblue.data[i].x38 = pos;
+                gp->u.bigblue.data[i].x38 = *pos_ptr;
                 gp->u.bigblue.data[i].x44.z = 0.0f;
                 gp->u.bigblue.data[i].x44.y = 0.0f;
                 gp->u.bigblue.data[i].x44.x = 0.0f;
@@ -692,10 +701,10 @@ void grBigBlue_801E6C60(Ground_GObj* gobj)
                 gp->u.bigblue.data[i].x1 = 0;
                 break;
             }
+            /* fallthrough */
         case 2: {
             Ground* base = gp;
             if (gp->u.bigblue.data[i].x4 <= 0) {
-                Vec3 neg_pos;
                 f32 right_y, left_y;
                 s32 found;
                 s32 retries;
@@ -721,7 +730,7 @@ void grBigBlue_801E6C60(Ground_GObj* gobj)
                     }
                     height_range_i = (s32) height_range;
                     height_range_arg = (s32) height_range;
-                    if (height_range_i != 0) {
+                    if (height_range_i) {
                         height_rand = HSD_Randi(height_range_arg);
                     } else {
                         height_rand = 0;
@@ -777,13 +786,9 @@ void grBigBlue_801E6C60(Ground_GObj* gobj)
                         if (found == 0) {
                             Vec3 speeds2;
                             speeds2 = grBb_803B8114;
-                            {
-                                Vec3* pos_ptr = &pos;
-                                found = grBigBlue_801EAB50(
-                                    pos_ptr, 0,
-                                    2.0f * (speeds2.x * Ground_801C0498()),
-                                    25.0f);
-                            }
+                            found = grBigBlue_801EAB50(
+                                &pos, 0,
+                                2.0f * (speeds2.x * Ground_801C0498()), 25.0f);
                         }
                         if (found == 0) {
                             f32 bound = grBigBlue_801E8D04();
@@ -837,25 +842,26 @@ void grBigBlue_801E6C60(Ground_GObj* gobj)
                     }
                     base->u.arwing.xC4 += 1;
                     if ((int) grBigBlue_801E89DC(2) == 0) {
+                        grBb_YakumonoParam* params = yakumono_param;
                         u32 cnt = base->u.arwing.xC4;
-                        if ((s32) cnt >= yakumono_param->x11C) {
-                            s32 max = yakumono_param->x120;
+                        if ((s32) cnt >= params->x11C) {
+                            s32 max = params->x120;
                             if ((s32) cnt <= max &&
                                 ((s32) cnt == max || HSD_Randi(2) != 0))
                             {
-                                grBigBlue_801E8978(2, (void*) 1, jobj);
+                                grBigBlue_801E8978(2, (HSD_JObj*) 1, jobj);
                             }
                         }
                     }
                     if ((int) grBigBlue_801E89DC(1) == 0) {
+                        grBb_YakumonoParam* params = yakumono_param;
                         u32 cnt2 = base->u.arwing.xC4;
-                        if (yakumono_param->xDC <= (s32) cnt2 &&
+                        if ((s32) cnt2 >= params->xDC &&
                             (s32) gp->u.bigblue.data[i].x2 == 1 &&
-                            ((s32) cnt2 >= yakumono_param->xE0 ||
-                             HSD_Randi(2) != 0))
+                            ((s32) cnt2 >= params->xE0 || HSD_Randi(2) != 0))
                         {
                             grBigBlue_801E8978(0, NULL, NULL);
-                            grBigBlue_801E8978(1, (void*) 1, jobj);
+                            grBigBlue_801E8978(1, (HSD_JObj*) 1, jobj);
                             base->u.arwing.xC4 = 0;
                         }
                     }
@@ -863,24 +869,24 @@ void grBigBlue_801E6C60(Ground_GObj* gobj)
             } else {
                 Ground* bone_ptr = base;
                 Ground* other = base;
-                s32 active_count = 0;
                 s32 j;
+                s32 active_count = 0;
 
                 for (j = 0; j < 3; j++) {
                     if (jobj != bone_ptr->u.bigblue.xD4[j]) {
                         u8 other_state = other->u.bigblue.data[j].x1;
                         if ((s8) other_state == 3) {
-                            if ((gp->u.bigblue.data[j].x2 == 1 &&
-                                 gp->u.bigblue.data[j].x38.x <
+                            if ((other->u.bigblue.data[j].x2 == 1 &&
+                                 other->u.bigblue.data[j].x38.x <
                                      Stage_GetCamBoundsRightOffset()) ||
-                                (gp->u.bigblue.data[j].x2 == -1 &&
-                                 gp->u.bigblue.data[j].x38.x >
+                                (other->u.bigblue.data[j].x2 == -1 &&
+                                 other->u.bigblue.data[j].x38.x >
                                      Stage_GetCamBoundsLeftOffset()))
                             {
                                 active_count++;
                             }
                         } else if ((s8) other_state == 1 &&
-                                   gp->u.bigblue.data[j].x4 == 0)
+                                   other->u.bigblue.data[j].x4 == 0)
                         {
                             active_count++;
                         }
@@ -893,14 +899,11 @@ void grBigBlue_801E6C60(Ground_GObj* gobj)
                     gp->u.bigblue.data[i].x4 -= 1;
                 }
             }
-            break;
-        }
+        } break;
 
         case 3: {
             f32 surface_y;
-            Point3d normal;
-            Vec3 euler;
-            Vec3 fwd, back;
+            Vec3 back;
             f32 speed_val;
 
             HSD_JObjGetTranslation(jobj, &pos);
@@ -1042,8 +1045,8 @@ void grBigBlue_801E6C60(Ground_GObj* gobj)
                         gp->u.bigblue.data[i].x4 = yakumono_param->xB4;
                         gp->u.bigblue.data[i].x34 = 2;
                     } else {
-                        f32 prev_y = gp->u.bigblue.data[i].x28;
                         f32 prev_x = gp->u.bigblue.data[i].x24;
+                        f32 prev_y = gp->u.bigblue.data[i].x28;
 
                         if (prev_y > prev_x) {
                             gp->u.bigblue.data[i].x18.z =
@@ -1225,8 +1228,7 @@ void grBigBlue_801E6C60(Ground_GObj* gobj)
             break;
         }
         }
-        i++;
-    } while (i < 3);
+    }
 
     Ground_801C2FE0(gobj);
 }
@@ -1578,6 +1580,25 @@ bool grBigBlue_801E93D0(Ground_GObj* arg)
     return false;
 }
 
+static inline s32 grBigBlue_CountCars(void)
+{
+    s32 i;
+    HSD_JObj* cars_avail = NULL;
+    Ground* manager = GET_GROUND(Ground_GetMapGObj(32));
+    s32 count = 0;
+
+    for (i = 0; i < 3; i++) {
+        if ((s8) manager->u.bigblue.data[i].x1 != 0) {
+            count++;
+            if (cars_avail != NULL) {
+                cars_avail = manager->u.bigblue
+                                 .xD4[(s8) manager->u.bigblue.data[i].index];
+            }
+        }
+    }
+    return count;
+}
+
 void grBigBlue_801E93D8(Ground_GObj* gobj)
 {
     Vec3 pos;
@@ -1585,8 +1606,9 @@ void grBigBlue_801E93D8(Ground_GObj* gobj)
     Vec3 back;
     Vec3 normal;
     Vec3 euler;
-    Ground* gp = gobj->user_data;
+    u8 pad[4];
     Vec3 check_pos;
+    Ground* gp = gobj->user_data;
     u8* bp = (u8*) gp;
     HSD_JObj* jobj = GET_JOBJ(gobj);
     PAD_STACK(56);
@@ -1623,21 +1645,7 @@ void grBigBlue_801E93D8(Ground_GObj* gobj)
             if (((grBb_GroundStateFlag*) Ground_GetMapGObj(32)->user_data)
                     ->xCC != 0)
             {
-                s32 i;
-                HSD_JObj* cars_avail = NULL;
-                Ground* manager = GET_GROUND(Ground_GetMapGObj(32));
-                s32 count = 0;
-
-                for (i = 0; i < 3; i++) {
-                    if ((s8) manager->u.bigblue.data[i].x1 != 0) {
-                        count++;
-                        if (cars_avail != NULL) {
-                            cars_avail =
-                                manager->u.bigblue.xD4
-                                    [(s8) manager->u.bigblue.data[i].index];
-                        }
-                    }
-                }
+                s32 count = grBigBlue_CountCars();
 
                 if (count <= 1) {
                     f32 height;
@@ -1781,22 +1789,28 @@ void grBigBlue_801E93D8(Ground_GObj* gobj)
                 target_z = euler.z;
                 *(f32*) (bp + 0xCC) = target_z;
                 if (HSD_JObjGetRotationZ(jobj) < *(f32*) (bp + 0xCC)) {
+                    f32 target;
                     f32 delta =
                         0.017453292f *
                         (yakumono_param->xD4 *
                          (*(f32*) (bp + 0xCC) - HSD_JObjGetRotationZ(jobj)));
                     HSD_JObjAddRotationZ(jobj, delta);
-                    if (HSD_JObjGetRotationZ(jobj) >= *(f32*) (bp + 0xCC)) {
-                        HSD_JObjSetRotationZ(jobj, *(f32*) (bp + 0xCC));
+                    if (HSD_JObjGetRotationZ(jobj) >=
+                        (target = *(f32*) (bp + 0xCC)))
+                    {
+                        HSD_JObjSetRotationZ(jobj, target);
                     }
                 } else {
+                    f32 target;
                     f32 delta =
                         0.017453292f *
                         (yakumono_param->xD4 *
                          (*(f32*) (bp + 0xCC) - HSD_JObjGetRotationZ(jobj)));
                     HSD_JObjAddRotationZ(jobj, delta);
-                    if (HSD_JObjGetRotationZ(jobj) <= *(f32*) (bp + 0xCC)) {
-                        HSD_JObjSetRotationZ(jobj, *(f32*) (bp + 0xCC));
+                    if (HSD_JObjGetRotationZ(jobj) <=
+                        (target = *(f32*) (bp + 0xCC)))
+                    {
+                        HSD_JObjSetRotationZ(jobj, target);
                     }
                 }
 
@@ -1839,7 +1853,10 @@ void grBigBlue_801E93D8(Ground_GObj* gobj)
                 }
                 pos.y += vy;
 
-                HSD_JObjAddTranslationX(jobj, *(f32*) (bp + 0xD8));
+                {
+                    f32 translate_x = *(f32*) (bp + 0xD8);
+                    HSD_JObjAddTranslationX(jobj, translate_x);
+                }
                 {
                     f32 translate_y = pos.y;
                     HSD_JObjSetTranslateY(jobj, translate_y);
@@ -2620,42 +2637,42 @@ void grBigBlue_801EB4AC(Ground_GObj* gobj)
     case 1:
         mpLib_80057424(50);
         break;
-    case 2:
+    case 6:
         mpLib_80057424(52);
         mpLib_80057424(53);
         mpLib_80057424(54);
         break;
-    case 3:
+    case 7:
         mpLib_80057424(55);
         mpLib_80057424(56);
         mpLib_80057424(57);
         break;
-    case 4:
+    case 8:
         mpLib_80057424(58);
         mpLib_80057424(59);
         mpLib_80057424(60);
         break;
-    case 5:
+    case 9:
         mpLib_80057424(61);
         mpLib_80057424(62);
         mpLib_80057424(63);
         break;
-    case 6:
+    case 10:
         mpLib_80057424(51);
         break;
-    case 7:
+    case 5:
         mpLib_80057424(33);
         break;
-    case 8:
+    case 2:
         mpLib_80057424(38);
         mpLib_80057424(39);
         mpLib_80057424(40);
         break;
-    case 9:
+    case 3:
         mpLib_80057424(36);
         mpLib_80057424(37);
         break;
-    case 10:
+    case 4:
         mpLib_80057424(64);
         mpLib_80057424(65);
         break;
@@ -3268,12 +3285,12 @@ void grBigBlue_801ECB50(Ground_GObj* gobj)
             active_count = 1;
         }
         p = bp + 0x40;
-        st = (bp[0x114] >> 2) & 0x3F;
+        st = (p[0xD4] >> 2) & 0x3F;
         if (st != 1 && st != 7 && st != 8) {
             active_count++;
         }
-        st = (p[0x114] >> 2) & 0x3F;
         p += 0x40;
+        st = (p[0xD4] >> 2) & 0x3F;
         if (st != 1 && st != 7 && st != 8) {
             active_count++;
         }
@@ -3298,6 +3315,7 @@ void grBigBlue_801ECB50(Ground_GObj* gobj)
         if (found_ten == 0 && closest_lane != -1) {
             register s32 st_val;
             register u8 byte;
+            u8* p;
             u8* target_car = bp + (closest_lane << 6);
 
             st_val = 10;
@@ -3323,49 +3341,53 @@ void grBigBlue_801ECB50(Ground_GObj* gobj)
                 }
             }
 
+            p = bp + 0x40;
             {
-                u32 st = (bp[0x114] >> 2) & 0x3F;
+                u32 st = (p[0xD4] >> 2) & 0x3F;
                 if ((st == 7 &&
-                     *(f32*) (bp + 0x120) < *(f32*) (target_car + 0xE0)) ||
+                     *(f32*) (p + 0xE0) < *(f32*) (target_car + 0xE0)) ||
                     (st == 8 &&
-                     *(f32*) (bp + 0x120) > *(f32*) (target_car + 0xE0)))
+                     *(f32*) (p + 0xE0) > *(f32*) (target_car + 0xE0)))
                 {
-                    byte = bp[0x114];
+                    byte = p[0xD4];
 #ifdef MUST_MATCH
                     asm { rlwimi byte, st_val, 2, 24, 29 }
 #endif
-                    bp[0x114] = byte;
+                    p[0xD4] = byte;
                 }
             }
 
             {
-                u8* p2 = bp + 0x80;
-                u32 st = (bp[0x154] >> 2) & 0x3F;
+                u32 st;
+                p += 0x40;
+                st = (p[0xD4] >> 2) & 0x3F;
                 if ((st == 7 &&
-                     *(f32*) (p2 + 0xE0) < *(f32*) (target_car + 0xE0)) ||
+                     *(f32*) (p + 0xE0) < *(f32*) (target_car + 0xE0)) ||
                     (st == 8 &&
-                     *(f32*) (p2 + 0xE0) > *(f32*) (target_car + 0xE0)))
+                     *(f32*) (p + 0xE0) > *(f32*) (target_car + 0xE0)))
                 {
-                    byte = p2[0xD4];
+                    byte = p[0xD4];
 #ifdef MUST_MATCH
                     asm { rlwimi byte, st_val, 2, 24, 29 }
 #endif
-                    p2[0xD4] = byte;
+                    p[0xD4] = byte;
                 }
+            }
+
+            {
+                u32 st;
+                p += 0x40;
+                st = (p[0xD4] >> 2) & 0x3F;
+                if ((st == 7 &&
+                     *(f32*) (p + 0xE0) < *(f32*) (target_car + 0xE0)) ||
+                    (st == 8 &&
+                     *(f32*) (p + 0xE0) > *(f32*) (target_car + 0xE0)))
                 {
-                    u8* p3 = p2 + 0x40;
-                    u32 st3 = (p2[0x114] >> 2) & 0x3F;
-                    if ((st3 == 7 &&
-                         *(f32*) (p3 + 0xE0) < *(f32*) (target_car + 0xE0)) ||
-                        (st3 == 8 &&
-                         *(f32*) (p3 + 0xE0) > *(f32*) (target_car + 0xE0)))
-                    {
-                        byte = p3[0xD4];
+                    byte = p[0xD4];
 #ifdef MUST_MATCH
-                        asm { rlwimi byte, st_val, 2, 24, 29 }
+                    asm { rlwimi byte, st_val, 2, 24, 29 }
 #endif
-                        p3[0xD4] = byte;
-                    }
+                    p[0xD4] = byte;
                 }
             }
         }
@@ -3374,25 +3396,33 @@ void grBigBlue_801ECB50(Ground_GObj* gobj)
     /* Timer-based car spawn */
     {
         u8* bp = (u8*) gp;
+        u8* p;
+        u32 st;
         s16 timer = gp->u.bigblue.car.spawn_timer;
         gp->u.bigblue.car.spawn_timer = timer - 1;
         if (timer < 0) {
             active_count = -1;
             if ((u32) ((bp[0xD4] >> 2) & 0x3F) == 1) {
                 active_count = 0;
-            } else if ((u32) ((bp[0x114] >> 2) & 0x3F) == 1) {
-                active_count = 1;
-            } else if ((u32) ((bp[0x154] >> 2) & 0x3F) == 1) {
-                active_count = 2;
-            } else if ((u32) ((bp[0x194] >> 2) & 0x3F) == 1) {
-                active_count = 3;
+            } else {
+                p = bp + 0x40;
+                if ((u32) ((p[0xD4] >> 2) & 0x3F) == 1) {
+                    active_count = 1;
+                } else {
+                    p += 0x40;
+                    st = (p[0xD4] >> 2) & 0x3F;
+                    if (st == 1) {
+                        active_count = 2;
+                    } else if ((u32) ((p[0x114] >> 2) & 0x3F) == 1) {
+                        active_count = 3;
+                    }
+                }
             }
 
             if (active_count != -1) {
                 s32 right_count = 0;
                 s32 left_count = 0;
                 s32 direction;
-                u32 st;
 
                 st = (bp[0xD4] >> 2) & 0x3F;
                 if (st == 7) {
@@ -3400,19 +3430,21 @@ void grBigBlue_801ECB50(Ground_GObj* gobj)
                 } else if (st == 8) {
                     left_count = 1;
                 }
-                st = (bp[0x114] >> 2) & 0x3F;
+                p = bp + 0x40;
+                st = (p[0xD4] >> 2) & 0x3F;
                 if (st == 7) {
                     right_count++;
                 } else if (st == 8) {
                     left_count++;
                 }
-                st = (bp[0x154] >> 2) & 0x3F;
+                p += 0x40;
+                st = (p[0xD4] >> 2) & 0x3F;
                 if (st == 7) {
                     right_count++;
                 } else if (st == 8) {
                     left_count++;
                 }
-                st = (bp[0x194] >> 2) & 0x3F;
+                st = (p[0x114] >> 2) & 0x3F;
                 if (st == 7) {
                     right_count++;
                 } else if (st == 8) {
@@ -3446,23 +3478,30 @@ void grBigBlue_801ECB50(Ground_GObj* gobj)
                             if (grBigBlue_801EE398(ground_gobj, active_count,
                                                    5) != 0)
                             {
-                                s32 tmin = yakumono_param->x10;
-                                s32 tmax = yakumono_param->x14;
+                                s32 tmax;
+                                s32 tmin;
+                                tmin = yakumono_param->x10;
+                                tmax = yakumono_param->x14;
                                 if (tmin > tmax) {
                                     s32 diff = tmin - tmax;
+                                    s32 random;
                                     if (diff != 0) {
-                                        tmin = tmax + HSD_Randi(diff);
+                                        random = HSD_Randi(diff);
                                     } else {
-                                        tmin = tmax;
+                                        random = 0;
                                     }
+                                    tmin = tmax + random;
                                 } else if (tmin < tmax) {
                                     s32 diff = tmax - tmin;
+                                    s32 random;
                                     if (diff != 0) {
-                                        tmin += HSD_Randi(diff);
+                                        random = HSD_Randi(diff);
+                                    } else {
+                                        random = 0;
                                     }
+                                    tmin = tmin + random;
                                 }
                                 gp->u.bigblue.car.spawn_timer = (s16) tmin;
-                                return;
                             }
                             return;
                         }
@@ -3480,23 +3519,30 @@ void grBigBlue_801ECB50(Ground_GObj* gobj)
                             if (grBigBlue_801EE398(ground_gobj, active_count,
                                                    6) != 0)
                             {
-                                s32 tmin = yakumono_param->x10;
-                                s32 tmax = yakumono_param->x14;
+                                s32 tmax;
+                                s32 tmin;
+                                tmin = yakumono_param->x10;
+                                tmax = yakumono_param->x14;
                                 if (tmin > tmax) {
                                     s32 diff = tmin - tmax;
+                                    s32 random;
                                     if (diff != 0) {
-                                        tmin = tmax + HSD_Randi(diff);
+                                        random = HSD_Randi(diff);
                                     } else {
-                                        tmin = tmax;
+                                        random = 0;
                                     }
+                                    tmin = tmax + random;
                                 } else if (tmin < tmax) {
                                     s32 diff = tmax - tmin;
+                                    s32 random;
                                     if (diff != 0) {
-                                        tmin += HSD_Randi(diff);
+                                        random = HSD_Randi(diff);
+                                    } else {
+                                        random = 0;
                                     }
+                                    tmin = tmin + random;
                                 }
                                 gp->u.bigblue.car.spawn_timer = (s16) tmin;
-                                return;
                             }
                             return;
                         }
